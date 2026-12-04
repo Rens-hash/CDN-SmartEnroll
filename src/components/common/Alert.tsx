@@ -52,7 +52,7 @@ export const Alert: React.FC<AlertProps> = ({
   const { icon: Icon, bgColor, borderColor, textColor, iconColor } = config[variant]
 
   return (
-    <div className={`${bgColor} border ${borderColor} rounded-lg p-4 ${className}`}>
+    <div className={`student-alert-${variant} ${bgColor} border ${borderColor} rounded-lg p-4 ${className}`}>
       <div className="flex items-start">
         <Icon className={`w-5 h-5 ${iconColor} mt-0.5 flex-shrink-0`} />
         <div className="ml-3 flex-1">

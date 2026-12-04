@@ -63,7 +63,7 @@ export const StudentLayout: React.FC<StudentLayoutProps> = ({ children, currentA
   const isActive = (path: string) => location.pathname === path
 
   return (
-    <div className={`student-portal ${darkMode ? 'student-theme-dark' : ''} min-h-screen bg-gray-50`}>
+    <div className={`student-portal ${darkMode ? 'portal-theme-dark' : ''} min-h-screen bg-gray-50`}>
       {/* Header */}
       <header className="bg-white border-b border-gray-200 sticky top-0 z-10">
         <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8">

@@ -561,12 +561,66 @@ export default function EnrollmentManagementPage() {
                     </div>
                     <div>
                       <label className="text-gray-600">Email</label>
-                      <p className="text-gray-900">{selectedApplication.student?.email}</p>
+                      <p className="text-gray-900">
+                        {selectedApplication.student?.email ||
+                          selectedApplication.student?.users?.email ||
+                          'Not provided'}
+                      </p>
                     </div>
                     <div>
-                      <label className="text-gray-600">Phone</label>
+                      <label className="text-gray-600">Contact Number</label>
                       <p className="text-gray-900">
-                        {selectedApplication.student?.phone_number || 'N/A'}
+                        {selectedApplication.student?.contact_number || 'Not provided'}
+                      </p>
+                    </div>
+                    <div>
+                      <label className="text-gray-600">Date of Birth</label>
+                      <p className="text-gray-900">
+                        {selectedApplication.student?.date_of_birth
+                          ? formatDate(selectedApplication.student.date_of_birth)
+                          : 'Not provided'}
+                      </p>
+                    </div>
+                    <div>
+                      <label className="text-gray-600">Gender</label>
+                      <p className="text-gray-900">
+                        {selectedApplication.student?.gender || 'Not provided'}
+                      </p>
+                    </div>
+                    <div>
+                      <label className="text-gray-600">Civil Status</label>
+                      <p className="text-gray-900">
+                        {selectedApplication.student?.civil_status || 'Not provided'}
+                      </p>
+                    </div>
+                    <div>
+                      <label className="text-gray-600">Nationality</label>
+                      <p className="text-gray-900">
+                        {selectedApplication.student?.nationality || 'Not provided'}
+                      </p>
+                    </div>
+                    <div>
+                      <label className="text-gray-600">Complete Address</label>
+                      <p className="text-gray-900">
+                        {selectedApplication.student?.address || 'Not provided'}
+                      </p>
+                    </div>
+                    <div>
+                      <label className="text-gray-600">City / Municipality</label>
+                      <p className="text-gray-900">
+                        {selectedApplication.student?.city || 'Not provided'}
+                      </p>
+                    </div>
+                    <div>
+                      <label className="text-gray-600">Province</label>
+                      <p className="text-gray-900">
+                        {selectedApplication.student?.province || 'Not provided'}
+                      </p>
+                    </div>
+                    <div>
+                      <label className="text-gray-600">Postal Code</label>
+                      <p className="text-gray-900">
+                        {selectedApplication.student?.postal_code || 'Not provided'}
                       </p>
                     </div>
                   </div>
@@ -607,6 +661,102 @@ export default function EnrollmentManagementPage() {
                     <div>
                       <label className="text-gray-600">Total Units</label>
                       <p className="text-gray-900">{selectedApplication.total_units}</p>
+                    </div>
+                    <div>
+                      <label className="text-gray-600">Previous School</label>
+                      <p className="text-gray-900">
+                        {selectedApplication.previous_school || 'Not provided'}
+                      </p>
+                    </div>
+                    <div>
+                      <label className="text-gray-600">Previous Course / Program</label>
+                      <p className="text-gray-900">
+                        {selectedApplication.previous_course || 'Not provided'}
+                      </p>
+                    </div>
+                    <div>
+                      <label className="text-gray-600">Previous Student Number</label>
+                      <p className="text-gray-900">
+                        {selectedApplication.previous_student_number || 'Not provided'}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Parent/Guardian and Emergency Contacts */}
+                <div className="mb-6 border-t pt-4">
+                  <h4 className="font-semibold text-gray-900 mb-3">
+                    Parent / Guardian and Emergency Contacts
+                  </h4>
+                  <div className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
+                    <div>
+                      <label className="text-gray-600">Parent / Guardian Name</label>
+                      <p className="text-gray-900">
+                        {selectedApplication.parent_guardian_name || 'Not provided'}
+                      </p>
+                    </div>
+                    <div>
+                      <label className="text-gray-600">Relationship</label>
+                      <p className="text-gray-900">
+                        {selectedApplication.parent_guardian_relationship || 'Not provided'}
+                      </p>
+                    </div>
+                    <div>
+                      <label className="text-gray-600">Parent / Guardian Contact Number</label>
+                      <p className="text-gray-900">
+                        {selectedApplication.parent_guardian_contact || 'Not provided'}
+                      </p>
+                    </div>
+                    <div>
+                      <label className="text-gray-600">Parent / Guardian Address</label>
+                      <p className="text-gray-900">
+                        {selectedApplication.parent_guardian_address || 'Not provided'}
+                      </p>
+                    </div>
+                    <div>
+                      <label className="text-gray-600">Emergency Contact Person</label>
+                      <p className="text-gray-900">
+                        {selectedApplication.emergency_contact_name || 'Not provided'}
+                      </p>
+                    </div>
+                    <div>
+                      <label className="text-gray-600">Emergency Contact Number</label>
+                      <p className="text-gray-900">
+                        {selectedApplication.emergency_contact_number || 'Not provided'}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Educational Background */}
+                <div className="mb-6 border-t pt-4">
+                  <h4 className="font-semibold text-gray-900 mb-3">
+                    Educational Background
+                  </h4>
+                  <div className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
+                    <div>
+                      <label className="text-gray-600">Previous School Name</label>
+                      <p className="text-gray-900">
+                        {selectedApplication.previous_school_name || 'Not provided'}
+                      </p>
+                    </div>
+                    <div>
+                      <label className="text-gray-600">Previous School Address</label>
+                      <p className="text-gray-900">
+                        {selectedApplication.previous_school_address || 'Not provided'}
+                      </p>
+                    </div>
+                    <div>
+                      <label className="text-gray-600">Last Year Level Attended</label>
+                      <p className="text-gray-900">
+                        {selectedApplication.last_year_level || 'Not provided'}
+                      </p>
+                    </div>
+                    <div>
+                      <label className="text-gray-600">Previous Academic Year</label>
+                      <p className="text-gray-900">
+                        {selectedApplication.previous_academic_year || 'Not provided'}
+                      </p>
                     </div>
                   </div>
                 </div>

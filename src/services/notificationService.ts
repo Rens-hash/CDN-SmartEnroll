@@ -1,4 +1,7 @@
 import { supabase } from '../lib/supabase'
+import type { Notification } from '../types'
+
+type NotificationType = Notification['type']
 
 /**
  * Get notifications for current user
@@ -74,11 +77,10 @@ export const deleteNotification = async (notificationId: string) => {
  */
 export const createNotification = async (notification: {
   user_id: string
-  type: string
+  type: NotificationType
   title: string
   message: string
-  reference_id?: string
-  reference_type?: string
+  link?: string
 }) => {
   const { data, error } = await supabase
     .from('notifications')
@@ -101,24 +103,33 @@ export const notifyEnrollmentStatusChange = async (
 ) => {
   const statusMessages: Record<string, string> = {
     submitted: 'Your enrollment application has been submitted successfully',
-    for_review: 'Your enrollment application is now under review',
+    under_review: 'Your enrollment application is now under review',
     requirements_incomplete: 'Additional requirements needed for your enrollment',
     for_revision: 'Your enrollment application needs revision',
-    approved: '🎉 Congratulations! Your enrollment has been approved',
-    officially_enrolled: '✅ You are now officially enrolled',
+    approved: 'Congratulations! Your enrollment has been approved',
+    officially_enrolled: 'You are now officially enrolled',
     rejected: 'Your enrollment application has been rejected',
   }
 
   const title = `Enrollment Status Updated: ${status.replace(/_/g, ' ').toUpperCase()}`
   const message = remarks || statusMessages[status] || 'Your enrollment status has been updated'
+  const type: NotificationType =
+    status === 'approved' || status === 'officially_enrolled'
+      ? 'success'
+      : status === 'rejected'
+        ? 'error'
+        : status === 'requirements_incomplete' || status === 'for_revision'
+          ? 'warning'
+          : 'info'
 
   return createNotification({
     user_id: userId,
-    type: 'enrollment_status',
+    type,
     title,
     message,
-    reference_id: enrollmentId,
-    reference_type: 'enrollment_application',
+    link: status === 'requirements_incomplete' || status === 'for_revision'
+      ? `/student/requirements?application=${encodeURIComponent(enrollmentId)}`
+      : `/student/review?application=${encodeURIComponent(enrollmentId)}`,
   })
 }
 
@@ -139,14 +150,15 @@ export const notifyDocumentVerification = async (
 
   const title = `Document ${status === 'verified' ? 'Verified' : 'Requires Attention'}`
   const message = remarks || statusMessages[status] || 'Document status updated'
+  const type: NotificationType =
+    status === 'verified' ? 'success' : status === 'rejected' ? 'error' : 'warning'
 
   return createNotification({
     user_id: userId,
-    type: 'document_verification',
+    type,
     title,
     message,
-    reference_id: documentId,
-    reference_type: 'student_document',
+    link: `/student/requirements?document=${encodeURIComponent(documentId)}`,
   })
 }
 
@@ -168,11 +180,12 @@ export const createSystemAnnouncement = async (
   const { data: users, error: usersError } = await query
 
   if (usersError) throw usersError
+  if (!users?.length) return
 
   // Create notification for each user
   const notifications = users.map((user) => ({
     user_id: user.id,
-    type: 'system_announcement',
+    type: 'info',
     title,
     message,
   }))
@@ -187,10 +200,11 @@ export const createSystemAnnouncement = async (
  */
 export const subscribeToNotifications = (
   userId: string,
-  callback: (notification: any) => void
+  callback: (notification: Notification) => void,
+  onStatusChange?: (status: string) => void
 ) => {
   const channel = supabase
-    .channel('notifications')
+    .channel(`notifications:${userId}`)
     .on(
       'postgres_changes',
       {
@@ -200,10 +214,10 @@ export const subscribeToNotifications = (
         filter: `user_id=eq.${userId}`,
       },
       (payload) => {
-        callback(payload.new)
+        callback(payload.new as Notification)
       }
     )
-    .subscribe()
+    .subscribe((status) => onStatusChange?.(status))
 
   return channel
 }
@@ -220,25 +234,25 @@ export const unsubscribeFromNotifications = (channel: any) => {
  */
 export const getNotificationStyle = (type: string) => {
   const styles: Record<string, { icon: string; color: string; bgColor: string }> = {
-    enrollment_status: {
-      icon: '📋',
+    info: {
+      icon: '🔔',
       color: 'text-blue-600',
       bgColor: 'bg-blue-50',
     },
-    document_verification: {
-      icon: '📄',
-      color: 'text-purple-600',
-      bgColor: 'bg-purple-50',
-    },
-    system_announcement: {
+    success: {
       icon: '📢',
       color: 'text-green-600',
       bgColor: 'bg-green-50',
     },
-    reminder: {
+    warning: {
       icon: '⏰',
       color: 'text-orange-600',
       bgColor: 'bg-orange-50',
+    },
+    error: {
+      icon: '⚠️',
+      color: 'text-red-600',
+      bgColor: 'bg-red-50',
     },
     default: {
       icon: '🔔',

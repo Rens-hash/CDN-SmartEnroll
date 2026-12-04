@@ -219,7 +219,7 @@ export default function ReportsPage() {
                 <td>${item.student_number || 'Not Assigned'}</td>
                 <td>${item.first_name} ${item.last_name}</td>
                 <td>${item.user?.email || 'N/A'}</td>
-                <td>${item.phone_number || 'N/A'}</td>
+                <td>${item.contact_number || 'N/A'}</td>
                 <td>${item.user?.is_active ? 'Active' : 'Inactive'}</td>
               </tr>
             `).join('')}
@@ -506,7 +506,7 @@ export default function ReportsPage() {
                             <td className="px-4 py-3">{item.student_number || 'Not Assigned'}</td>
                             <td className="px-4 py-3">{`${item.first_name} ${item.last_name}`}</td>
                             <td className="px-4 py-3">{item.user?.email || 'N/A'}</td>
-                            <td className="px-4 py-3">{item.phone_number || 'N/A'}</td>
+                            <td className="px-4 py-3">{item.contact_number || 'N/A'}</td>
                             <td className="px-4 py-3">{item.user?.is_active ? 'Active' : 'Inactive'}</td>
                           </tr>
                         ))}

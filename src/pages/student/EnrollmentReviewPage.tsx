@@ -27,7 +27,9 @@ import {
   Send,
   AlertCircle,
   X,
+  Printer,
 } from 'lucide-react'
+import { printStudentInformationForm } from '../../services/reportService'
 import {
   formatFullName,
   formatDate,
@@ -131,6 +133,20 @@ export default function EnrollmentReviewPage() {
     }
   }
 
+  const handlePrintStudentForm = () => {
+    if (!currentApplication) return
+    if (!profile || !('student_number' in profile)) {
+      setError('Your student profile is not available to print. Please reload and try again.')
+      return
+    }
+
+    try {
+      printStudentInformationForm(profile, currentApplication, 'Student Copy')
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to print student information')
+    }
+  }
+
   if (!currentApplication) {
     return (
       <StudentLayout currentApplication={currentApplication}>
@@ -168,14 +184,19 @@ export default function EnrollmentReviewPage() {
     <StudentLayout currentApplication={currentApplication}>
       <div className="max-w-5xl mx-auto">
         {/* Header */}
-        <div className="mb-8">
-          <h1 className="mb-2 text-2xl font-bold text-gray-900 sm:text-3xl">
-            Review Your Enrollment
-          </h1>
-          <p className="text-gray-600">
-            Please review all information carefully before submitting your enrollment
-            application
-          </p>
+        <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h1 className="mb-2 text-2xl font-bold text-gray-900 sm:text-3xl">
+              Review Your Enrollment
+            </h1>
+            <p className="text-gray-600">
+              Please review all information carefully before submitting your enrollment
+              application
+            </p>
+          </div>
+          <Button variant="secondary" size="sm" icon={Printer} onClick={handlePrintStudentForm}>
+            Print Student Form
+          </Button>
         </div>
 
         {/* Alert */}
@@ -245,7 +266,7 @@ export default function EnrollmentReviewPage() {
               <label className="text-sm font-medium text-gray-700 mb-1">
                 Contact Number
               </label>
-              <p className="text-gray-900">{profile?.phone_number || 'N/A'}</p>
+              <p className="text-gray-900">{profile?.contact_number || 'N/A'}</p>
             </div>
             <div>
               <label className="text-sm font-medium text-gray-700 mb-1">

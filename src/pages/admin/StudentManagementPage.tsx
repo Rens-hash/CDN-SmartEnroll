@@ -31,8 +31,10 @@ import {
   Calendar,
   X,
   Save,
+  Printer,
 } from 'lucide-react'
 import { formatFullName, formatDate } from '../../utils/format'
+import { printStudentInformationForm } from '../../services/reportService'
 
 export default function StudentManagementPage() {
   const navigate = useNavigate()
@@ -60,7 +62,7 @@ export default function StudentManagementPage() {
     middle_name: '',
     last_name: '',
     email: '',
-    phone_number: '',
+    contact_number: '',
     date_of_birth: '',
   })
   const [studentNumber, setStudentNumber] = useState('')
@@ -108,6 +110,16 @@ export default function StudentManagementPage() {
     }
   }
 
+  const handlePrintStudentForm = () => {
+    if (!selectedStudent) return
+
+    try {
+      printStudentInformationForm(selectedStudent, studentEnrollments[0], 'Registrar Copy')
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to print student information')
+    }
+  }
+
   const handleEditStudent = (student: any) => {
     setSelectedStudent(student)
     setEditForm({
@@ -115,7 +127,7 @@ export default function StudentManagementPage() {
       middle_name: student.middle_name || '',
       last_name: student.last_name || '',
       email: student.email || '',
-      phone_number: student.phone_number || '',
+      contact_number: student.contact_number || '',
       date_of_birth: student.date_of_birth || '',
     })
     setEditModalOpen(true)
@@ -364,7 +376,7 @@ export default function StudentManagementPage() {
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
                           <div className="text-sm text-gray-900">
-                            {student.phone_number || 'N/A'}
+                            {student.contact_number || 'N/A'}
                           </div>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
@@ -454,12 +466,23 @@ export default function StudentManagementPage() {
                 <h3 className="text-lg font-semibold text-gray-900">
                   Student Details
                 </h3>
-                <button
-                  onClick={() => setViewModalOpen(false)}
-                  className="text-gray-400 hover:text-gray-600"
-                >
-                  <X className="w-5 h-5" />
-                </button>
+                <div className="flex items-center gap-2">
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    icon={Printer}
+                    onClick={handlePrintStudentForm}
+                  >
+                    Print Form
+                  </Button>
+                  <button
+                    onClick={() => setViewModalOpen(false)}
+                    aria-label="Close student details"
+                    className="text-gray-400 hover:text-gray-600"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
               </div>
               <div className="p-6">
                 <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -490,7 +513,7 @@ export default function StudentManagementPage() {
                   <div>
                     <label className="text-sm font-medium text-gray-700">Phone</label>
                     <p className="text-gray-900 mt-1">
-                      {selectedStudent.phone_number || 'N/A'}
+                      {selectedStudent.contact_number || 'N/A'}
                     </p>
                   </div>
                   <div>
@@ -593,9 +616,9 @@ export default function StudentManagementPage() {
                 />
                 <Input
                   label="Phone Number"
-                  value={editForm.phone_number}
+                  value={editForm.contact_number}
                   onChange={(e) =>
-                    setEditForm({ ...editForm, phone_number: e.target.value })
+                    setEditForm({ ...editForm, contact_number: e.target.value })
                   }
                 />
                 <Input

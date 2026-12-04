@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react'
+import { Link } from 'react-router-dom'
 import { Bell, X, Check, Trash2 } from 'lucide-react'
 import {
   getUserNotifications,
@@ -21,16 +22,26 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({ userId }) =>
   const [unreadCount, setUnreadCount] = useState(0)
   const [isOpen, setIsOpen] = useState(false)
   const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
   const dropdownRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    loadNotifications()
-    loadUnreadCount()
+    void loadNotifications()
+    void loadUnreadCount()
 
     // Subscribe to real-time notifications
     const channel = subscribeToNotifications(userId, (newNotification) => {
-      setNotifications((prev) => [newNotification, ...prev])
-      setUnreadCount((prev) => prev + 1)
+      setNotifications((prev) => [
+        newNotification,
+        ...prev.filter((notification) => notification.id !== newNotification.id),
+      ].slice(0, 20))
+      void loadUnreadCount()
+    }, (status) => {
+      if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
+        setError('Live notifications are unavailable. Please refresh to try again.')
+      } else if (status === 'SUBSCRIBED') {
+        setError('')
+      }
     })
 
     return () => {
@@ -54,8 +65,10 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({ userId }) =>
       setLoading(true)
       const data = await getUserNotifications(userId, 20)
       setNotifications(data)
+      setError('')
     } catch (error) {
       console.error('Failed to load notifications:', error)
+      setError('Could not load notifications. Please try again.')
     } finally {
       setLoading(false)
     }
@@ -67,6 +80,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({ userId }) =>
       setUnreadCount(count)
     } catch (error) {
       console.error('Failed to load unread count:', error)
+      setError('Could not load notification count. Please try again.')
     }
   }
 
@@ -77,8 +91,10 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({ userId }) =>
         prev.map((n) => (n.id === notificationId ? { ...n, is_read: true } : n))
       )
       setUnreadCount((prev) => Math.max(0, prev - 1))
+      setError('')
     } catch (error) {
       console.error('Failed to mark as read:', error)
+      setError('Could not mark the notification as read.')
     }
   }
 
@@ -87,8 +103,10 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({ userId }) =>
       await markAllAsRead(userId)
       setNotifications((prev) => prev.map((n) => ({ ...n, is_read: true })))
       setUnreadCount(0)
+      setError('')
     } catch (error) {
       console.error('Failed to mark all as read:', error)
+      setError('Could not mark notifications as read.')
     }
   }
 
@@ -100,8 +118,10 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({ userId }) =>
       if (notification && !notification.is_read) {
         setUnreadCount((prev) => Math.max(0, prev - 1))
       }
+      setError('')
     } catch (error) {
       console.error('Failed to delete notification:', error)
+      setError('Could not delete the notification.')
     }
   }
 
@@ -120,10 +140,18 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({ userId }) =>
   return (
     <div className="relative" ref={dropdownRef}>
       <button
-        onClick={() => setIsOpen(!isOpen)}
+        onClick={() => {
+          const opening = !isOpen
+          setIsOpen(opening)
+          if (opening) {
+            void loadNotifications()
+            void loadUnreadCount()
+          }
+        }}
         className="relative p-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-colors"
       >
         <Bell className="w-5 h-5" />
+        <span className="sr-only">Notifications</span>
         {unreadCount > 0 && (
           <span className="absolute top-1 right-1 inline-flex items-center justify-center w-4 h-4 text-xs font-bold text-white bg-red-500 rounded-full">
             {unreadCount > 9 ? '9+' : unreadCount}
@@ -147,6 +175,12 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({ userId }) =>
             )}
           </div>
 
+          {error && (
+            <div role="alert" className="border-b border-red-200 bg-red-50 px-4 py-2 text-xs text-red-700">
+              {error}
+            </div>
+          )}
+
           <div className="max-h-[calc(100dvh-9rem)] overflow-y-auto">
             {loading ? (
               <div className="p-8 text-center text-gray-500">
@@ -155,7 +189,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({ userId }) =>
             ) : notifications.length === 0 ? (
               <div className="p-8 text-center text-gray-500">
                 <Bell className="w-12 h-12 mx-auto mb-3 text-gray-400" />
-                <p className="text-sm">No notifications yet</p>
+                <p className="text-sm">{error ? 'Notifications could not be loaded' : 'No notifications yet'}</p>
               </div>
             ) : (
               <div className="divide-y divide-gray-100">
@@ -173,9 +207,24 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({ userId }) =>
                           {style.icon}
                         </div>
                         <div className="flex-1 min-w-0">
-                          <p className={`text-sm font-medium ${style.color} mb-1`}>
-                            {notification.title}
-                          </p>
+                          {typeof notification.link === 'string' &&
+                          notification.link.startsWith('/') &&
+                          !notification.link.startsWith('//') ? (
+                            <Link
+                              to={notification.link}
+                              onClick={() => {
+                                setIsOpen(false)
+                                if (!notification.is_read) void handleMarkAsRead(notification.id)
+                              }}
+                              className={`block text-sm font-medium ${style.color} mb-1`}
+                            >
+                              {notification.title}
+                            </Link>
+                          ) : (
+                            <p className={`text-sm font-medium ${style.color} mb-1`}>
+                              {notification.title}
+                            </p>
+                          )}
                           <p className="text-sm text-gray-600 mb-2">{notification.message}</p>
                           <p className="text-xs text-gray-500">{getTimeAgo(notification.created_at)}</p>
                         </div>

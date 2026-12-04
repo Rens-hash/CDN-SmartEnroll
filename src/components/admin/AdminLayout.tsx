@@ -15,6 +15,8 @@ import {
   LogOut,
   Menu,
   X,
+  Moon,
+  Sun,
 } from 'lucide-react'
 
 interface AdminLayoutProps {
@@ -26,6 +28,13 @@ export function AdminLayout({ children }: AdminLayoutProps) {
   const navigate = useNavigate()
   const location = useLocation()
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false)
+  const [darkMode, setDarkMode] = React.useState(
+    () => window.localStorage.getItem('admin-portal-theme') === 'dark'
+  )
+
+  React.useEffect(() => {
+    window.localStorage.setItem('admin-portal-theme', darkMode ? 'dark' : 'light')
+  }, [darkMode])
 
   const handleSignOut = async () => {
     await signOut()
@@ -53,7 +62,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
   const isActive = (href: string) => location.pathname === href
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className={`admin-portal ${darkMode ? 'portal-theme-dark' : ''} min-h-screen bg-gray-50`}>
       {/* Header */}
       <header className="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-40">
         <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8">
@@ -81,7 +90,18 @@ export function AdminLayout({ children }: AdminLayoutProps) {
             <div className="flex shrink-0 items-center gap-2 sm:gap-4">
               {/* Notification Bell */}
               {user && <NotificationBell userId={user.id} />}
-              
+
+              <button
+                type="button"
+                onClick={() => setDarkMode((enabled) => !enabled)}
+                aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+                aria-pressed={darkMode}
+                title={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+                className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-gray-200 text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary-500"
+              >
+                {darkMode ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
+              </button>
+
               <div className="hidden min-w-0 max-w-40 text-right sm:block">
                 <p className="text-sm font-medium text-gray-900">{roleName}</p>
                 <p className="truncate text-xs text-gray-500">{user?.email}</p>

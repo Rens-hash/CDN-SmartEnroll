@@ -12,75 +12,127 @@
   }
 }
 
-/* Student portal dark theme */
-.student-theme-dark {
+/* Shared portal dark theme */
+.portal-theme-dark {
   color-scheme: dark;
   background-color: #111827;
   color: #f3f4f6;
 }
 
-.student-theme-dark .bg-white {
+.portal-theme-dark .bg-white {
   background-color: #1f2937;
 }
 
-.student-theme-dark .bg-gray-50 {
+.portal-theme-dark .bg-gray-50 {
   background-color: #111827;
 }
 
-.student-theme-dark .bg-gray-100 {
+.portal-theme-dark .bg-gray-100 {
   background-color: #374151;
 }
 
-.student-theme-dark .bg-gray-200 {
+.portal-theme-dark .bg-gray-200 {
   background-color: #4b5563;
 }
 
-.student-theme-dark .text-gray-900 {
+.portal-theme-dark .student-alert-success {
+  background-color: #052e16;
+  border-color: #166534;
+}
+
+.portal-theme-dark .student-alert-success .text-green-800 {
+  color: #dcfce7;
+}
+
+.portal-theme-dark .student-alert-success .text-green-600 {
+  color: #4ade80;
+}
+
+.portal-theme-dark .student-alert-error {
+  background-color: #450a0a;
+  border-color: #991b1b;
+}
+
+.portal-theme-dark .student-alert-error .text-red-800 {
+  color: #fecaca;
+}
+
+.portal-theme-dark .student-alert-error .text-red-600 {
+  color: #f87171;
+}
+
+.portal-theme-dark .student-alert-warning {
+  background-color: #422006;
+  border-color: #854d0e;
+}
+
+.portal-theme-dark .student-alert-warning .text-yellow-800 {
+  color: #fef08a;
+}
+
+.portal-theme-dark .student-alert-warning .text-yellow-600 {
+  color: #facc15;
+}
+
+.portal-theme-dark .student-alert-info {
+  background-color: #172554;
+  border-color: #1d4ed8;
+}
+
+.portal-theme-dark .student-alert-info .text-blue-800 {
+  color: #bfdbfe;
+}
+
+.portal-theme-dark .student-alert-info .text-blue-600 {
+  color: #60a5fa;
+}
+
+.portal-theme-dark .text-gray-900 {
   color: #f9fafb;
 }
 
-.student-theme-dark .text-gray-800 {
+.portal-theme-dark .text-gray-800 {
   color: #e5e7eb;
 }
 
-.student-theme-dark .text-gray-700,
-.student-theme-dark .text-gray-600 {
+.portal-theme-dark .text-gray-700,
+.portal-theme-dark .text-gray-600 {
   color: #d1d5db;
 }
 
-.student-theme-dark .text-gray-500,
-.student-theme-dark .text-gray-400 {
+.portal-theme-dark .text-gray-500,
+.portal-theme-dark .text-gray-400 {
   color: #9ca3af;
 }
 
-.student-theme-dark .border-gray-100,
-.student-theme-dark .border-gray-200,
-.student-theme-dark .border-gray-300 {
+.portal-theme-dark .border-gray-100,
+.portal-theme-dark .border-gray-200,
+.portal-theme-dark .border-gray-300 {
   border-color: #374151;
 }
 
-.student-theme-dark .card {
+.portal-theme-dark .card {
   background-color: #1f2937;
   border-color: #374151;
 }
 
-.student-theme-dark .input {
+.portal-theme-dark .input {
   background-color: #1f2937;
   border-color: #4b5563;
   color: #f9fafb;
 }
 
-.student-theme-dark .input::placeholder {
+.portal-theme-dark .input::placeholder {
   color: #9ca3af;
 }
 
-.student-theme-dark [class~="bg-gray-50/40"],
-.student-theme-dark [class~="bg-gray-50/80"] {
+.portal-theme-dark [class~="bg-gray-50/40"],
+.portal-theme-dark [class~="bg-gray-50/80"] {
   background-color: #1f2937;
 }
 
-.student-theme-dark [class~="hover:bg-gray-50"]:hover,
-.student-theme-dark [class~="hover:bg-gray-100"]:hover {
+.portal-theme-dark [class~="hover:bg-gray-50"]:hover,
+.portal-theme-dark [class~="hover:bg-gray-100"]:hover {
   background-color: #374151;
 }
 
