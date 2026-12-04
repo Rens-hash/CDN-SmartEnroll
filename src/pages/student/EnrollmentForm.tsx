@@ -1,0 +1,457 @@
+import React, { useState, useEffect } from 'react'
+import { Navigate, useNavigate, useSearchParams } from 'react-router-dom'
+import { StudentLayout } from '../../components/student/StudentLayout'
+import { Card } from '../../components/common/Card'
+import { Button } from '../../components/common/Button'
+import { Loading } from '../../components/common/Loading'
+import { Alert } from '../../components/common/Alert'
+import { useProfile } from '../../hooks/useProfile'
+import { useEnrollment } from '../../hooks/useEnrollment'
+import { 
+  createEnrollmentApplication, 
+  updateEnrollmentApplication,
+  getCurrentEnrollmentApplication,
+  isEnrollmentFormComplete,
+} from '../../services/enrollmentService'
+import { getActiveAcademicYear } from '../../services/academicService'
+import { assignStudentNumberForEnrollment } from '../../services/userService'
+import { StudentClassification } from '../../types'
+import { 
+  ChevronLeft, 
+  ChevronRight, 
+  CheckCircle 
+} from 'lucide-react'
+
+// Import step components
+import { Step1StudentInfo } from '../../components/student/enrollment/Step1StudentInfo'
+import { Step2AcademicInfo } from '../../components/student/enrollment/Step2AcademicInfo'
+import { Step3ParentGuardianInfo } from '../../components/student/enrollment/Step3ParentGuardianInfo'
+import { Step4EducationalBackground } from '../../components/student/enrollment/Step4EducationalBackground'
+
+export type EnrollmentFormData = {
+  // Step 1: Student Information (from profile, read-only)
+  studentNumber?: string
+  firstName: string
+  middleName?: string
+  lastName: string
+  dateOfBirth: string
+  gender: string
+  civilStatus: string
+  nationality: string
+  contactNumber: string
+  email: string
+  address: string
+  city: string
+  province: string
+  postalCode?: string
+  
+  // Step 2: Academic Information
+  studentClassification: 'new' | 'old' | 'transferee' | 'returning' | ''
+  academicYearId: string
+  semesterId: string
+  programId: string
+  yearLevelId: string
+  previousSchool?: string
+  previousCourse?: string
+  previousStudentNumber?: string
+  
+  // Step 3: Parent/Guardian Information
+  parentGuardianName: string
+  parentGuardianRelationship: string
+  parentGuardianContact: string
+  parentGuardianAddress: string
+  emergencyContactName: string
+  emergencyContactNumber: string
+  
+  // Step 4: Educational Background
+  previousSchoolName?: string
+  previousSchoolAddress?: string
+  lastYearLevel?: string
+  previousAcademicYear?: string
+}
+
+const TOTAL_STEPS = 4
+
+export default function EnrollmentForm() {
+  const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
+  const editRequested = searchParams.get('edit') === '1'
+  const requestedStep = Number(searchParams.get('step'))
+  const { profile, loading: profileLoading } = useProfile()
+  const {
+    currentApplication,
+    enrollmentPeriod,
+    refetch,
+    loading: enrollmentLoading,
+  } = useEnrollment()
+  const editMode =
+    editRequested &&
+    (currentApplication?.status === 'in_progress' ||
+      currentApplication?.status === 'for_revision')
+  
+  const [currentStep, setCurrentStep] = useState(
+    requestedStep >= 1 && requestedStep <= TOTAL_STEPS ? requestedStep : 1
+  )
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
+  const [applicationId, setApplicationId] = useState<string | null>(null)
+  
+  const [formData, setFormData] = useState<EnrollmentFormData>({
+    firstName: '',
+    lastName: '',
+    dateOfBirth: '',
+    gender: '',
+    civilStatus: '',
+    nationality: 'Filipino',
+    contactNumber: '',
+    email: '',
+    address: '',
+    city: '',
+    province: '',
+    studentClassification: '',
+    academicYearId: '',
+    semesterId: '',
+    programId: '',
+    yearLevelId: '',
+    parentGuardianName: '',
+    parentGuardianRelationship: '',
+    parentGuardianContact: '',
+    parentGuardianAddress: '',
+    emergencyContactName: '',
+    emergencyContactNumber: '',
+  })
+
+  // Load profile data and existing application
+  useEffect(() => {
+    const loadData = async () => {
+      if (profile && 'student_number' in profile) {
+        // Pre-fill with profile data
+        setFormData(prev => ({
+          ...prev,
+          studentNumber: profile.student_number || prev.studentNumber,
+          firstName: profile.first_name,
+          middleName: profile.middle_name || undefined,
+          lastName: profile.last_name,
+          dateOfBirth: profile.date_of_birth,
+          gender: profile.gender,
+          civilStatus: profile.civil_status,
+          nationality: profile.nationality,
+          contactNumber: profile.contact_number,
+          email: profile.email,
+          address: profile.address,
+          city: profile.city,
+          province: profile.province,
+          postalCode: profile.postal_code || undefined,
+        }))
+
+        // Load existing application if any
+        if (
+          currentApplication &&
+          ['in_progress', 'for_revision'].includes(currentApplication.status)
+        ) {
+          setApplicationId(currentApplication.id)
+          setFormData(prev => ({
+            ...prev,
+            studentClassification: currentApplication.student_classification as any,
+            academicYearId: currentApplication.academic_year_id,
+            semesterId: currentApplication.semester_id,
+            programId: currentApplication.program_id,
+            yearLevelId: currentApplication.year_level_id,
+            previousSchool: currentApplication.previous_school || undefined,
+            previousCourse: currentApplication.previous_course || undefined,
+            previousStudentNumber: currentApplication.previous_student_number || undefined,
+            parentGuardianName: currentApplication.parent_guardian_name,
+            parentGuardianRelationship: currentApplication.parent_guardian_relationship,
+            parentGuardianContact: currentApplication.parent_guardian_contact,
+            parentGuardianAddress: currentApplication.parent_guardian_address,
+            emergencyContactName: currentApplication.emergency_contact_name,
+            emergencyContactNumber: currentApplication.emergency_contact_number,
+            previousSchoolName: currentApplication.previous_school_name || undefined,
+            previousSchoolAddress: currentApplication.previous_school_address || undefined,
+            lastYearLevel: currentApplication.last_year_level || undefined,
+            previousAcademicYear: currentApplication.previous_academic_year || undefined,
+          }))
+        }
+      }
+    }
+
+    loadData()
+  }, [profile, currentApplication])
+
+  const completedApplication = isEnrollmentFormComplete(currentApplication)
+  const shouldRedirectToRequirements =
+    currentApplication &&
+    completedApplication &&
+    ['in_progress', 'requirements_incomplete'].includes(currentApplication.status)
+  const shouldRedirectToDashboard =
+    currentApplication &&
+    ['submitted', 'under_review', 'approved', 'officially_enrolled', 'rejected'].includes(
+      currentApplication.status
+    )
+
+  if (profileLoading || enrollmentLoading) {
+    return (
+      <StudentLayout currentApplication={currentApplication}>
+        <Loading fullScreen message="Loading enrollment form..." />
+      </StudentLayout>
+    )
+  }
+
+  if (!editMode && currentApplication?.status !== 'for_revision') {
+    if (shouldRedirectToRequirements) {
+      return <Navigate to="/student/requirements" replace />
+    }
+
+    if (shouldRedirectToDashboard) {
+      return <Navigate to="/student/dashboard" replace />
+    }
+  }
+
+  // Check if enrollment is allowed
+  if (!enrollmentPeriod || !enrollmentPeriod.is_open) {
+    return (
+      <StudentLayout currentApplication={currentApplication}>
+        <Alert
+          variant="warning"
+          title="Enrollment Not Available"
+          message="There is no active enrollment period at this time. Please check back later."
+        />
+        <div className="mt-4">
+          <Button variant="secondary" onClick={() => navigate('/student/dashboard')}>
+            Back to Dashboard
+          </Button>
+        </div>
+      </StudentLayout>
+    )
+  }
+
+  const updateFormData = (updates: Partial<EnrollmentFormData>) => {
+    setFormData(prev => ({ ...prev, ...updates }))
+  }
+
+  const handleNext = async () => {
+    setError('')
+    
+    if (
+      currentStep === 2 &&
+      ['old', 'returning'].includes(formData.studentClassification) &&
+      !formData.studentNumber
+    ) {
+      setError('We could not find an existing student ID on your profile. Please contact the registrar before continuing.')
+      return
+    }
+
+    // Validate current step before proceeding
+    if (!validateStep(currentStep)) {
+      setError('Please fill in all required fields correctly')
+      return
+    }
+
+    // Save progress after step 2 (create or update application)
+    if (currentStep === 2) {
+      const saved = await saveProgress()
+      if (!saved) return
+    }
+
+    if (currentStep < TOTAL_STEPS) {
+      setCurrentStep(currentStep + 1)
+      window.scrollTo(0, 0)
+    } else {
+      // Last step, save and navigate to requirements
+      const saved = await saveProgress()
+      if (!saved) return
+      navigate('/student/requirements')
+    }
+  }
+
+  const handleBack = () => {
+    if (currentStep > 1) {
+      setCurrentStep(currentStep - 1)
+      window.scrollTo(0, 0)
+    }
+  }
+
+  const validateStep = (step: number): boolean => {
+    switch (step) {
+      case 1:
+        // Step 1 is pre-filled from profile, always valid
+        return true
+      case 2:
+        return !!(
+          formData.studentClassification &&
+          formData.academicYearId &&
+          formData.semesterId &&
+          formData.programId &&
+          formData.yearLevelId
+        )
+      case 3:
+        return !!(
+          formData.parentGuardianName &&
+          formData.parentGuardianRelationship &&
+          formData.parentGuardianContact &&
+          formData.parentGuardianAddress &&
+          formData.emergencyContactName &&
+          formData.emergencyContactNumber
+        )
+      case 4:
+        // Step 4 fields are optional for most students
+        return true
+      default:
+        return false
+    }
+  }
+
+  const saveProgress = async (): Promise<boolean> => {
+    if (!profile || !('student_number' in profile)) return false
+
+    try {
+      setLoading(true)
+
+      const applicationData = {
+        student_classification: formData.studentClassification as StudentClassification,
+        academic_year_id: formData.academicYearId,
+        semester_id: formData.semesterId,
+        program_id: formData.programId,
+        year_level_id: formData.yearLevelId,
+        previous_school: formData.previousSchool,
+        previous_course: formData.previousCourse,
+        previous_student_number: formData.previousStudentNumber,
+        parent_guardian_name: formData.parentGuardianName,
+        parent_guardian_relationship: formData.parentGuardianRelationship,
+        parent_guardian_contact: formData.parentGuardianContact,
+        parent_guardian_address: formData.parentGuardianAddress,
+        emergency_contact_name: formData.emergencyContactName,
+        emergency_contact_number: formData.emergencyContactNumber,
+        previous_school_name: formData.previousSchoolName,
+        previous_school_address: formData.previousSchoolAddress,
+        last_year_level: formData.lastYearLevel,
+        previous_academic_year: formData.previousAcademicYear,
+      }
+
+      if (!applicationId) {
+        const newApp = await createEnrollmentApplication({
+          student_id: profile.id,
+          ...applicationData,
+        })
+        setApplicationId(newApp.id)
+      } else {
+        await updateEnrollmentApplication(applicationId, applicationData)
+      }
+
+      if (
+        ['new', 'transferee'].includes(formData.studentClassification) &&
+        !formData.studentNumber
+      ) {
+        const studentNumber = await assignStudentNumberForEnrollment()
+        setFormData(prev => ({ ...prev, studentNumber }))
+      }
+
+      await refetch()
+      return true
+    } catch (err: any) {
+      console.error('Error saving enrollment progress:', err)
+      setError(err.message || 'Failed to save progress')
+      return false
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const renderStep = () => {
+    switch (currentStep) {
+      case 1:
+        return <Step1StudentInfo formData={formData} updateFormData={updateFormData} />
+      case 2:
+        return <Step2AcademicInfo formData={formData} updateFormData={updateFormData} />
+      case 3:
+        return <Step3ParentGuardianInfo formData={formData} updateFormData={updateFormData} />
+      case 4:
+        return <Step4EducationalBackground formData={formData} updateFormData={updateFormData} />
+      default:
+        return null
+    }
+  }
+
+  return (
+    <StudentLayout currentApplication={currentApplication}>
+      <div className="max-w-4xl mx-auto">
+        {/* Header */}
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold text-gray-900 mb-2">Enrollment Application</h1>
+          <p className="text-gray-600">
+            Complete all required information to process your enrollment
+          </p>
+        </div>
+
+        {/* Progress Indicator */}
+        <div className="mb-8">
+          <div className="flex items-center justify-between">
+            {[1, 2, 3, 4].map((step) => (
+              <div key={step} className="flex items-center flex-1">
+                <div
+                  className={`flex items-center justify-center w-10 h-10 rounded-full border-2 ${
+                    step < currentStep
+                      ? 'bg-green-500 border-green-500 text-white'
+                      : step === currentStep
+                      ? 'bg-primary-600 border-primary-600 text-white'
+                      : 'bg-white border-gray-300 text-gray-500'
+                  }`}
+                >
+                  {step < currentStep ? (
+                    <CheckCircle className="w-6 h-6" />
+                  ) : (
+                    <span className="font-semibold">{step}</span>
+                  )}
+                </div>
+                {step < 4 && (
+                  <div
+                    className={`flex-1 h-1 mx-2 ${
+                      step < currentStep ? 'bg-green-500' : 'bg-gray-300'
+                    }`}
+                  />
+                )}
+              </div>
+            ))}
+          </div>
+          <div className="flex justify-between mt-2">
+            <span className="text-xs text-gray-600">Student Info</span>
+            <span className="text-xs text-gray-600">Academic Info</span>
+            <span className="text-xs text-gray-600">Parent/Guardian</span>
+            <span className="text-xs text-gray-600">Background</span>
+          </div>
+        </div>
+
+        {/* Error Alert */}
+        {error && (
+          <Alert variant="error" message={error} onClose={() => setError('')} className="mb-6" />
+        )}
+
+        {/* Form Content */}
+        <Card>
+          {renderStep()}
+        </Card>
+
+        {/* Navigation Buttons */}
+        <div className="flex justify-between mt-6">
+          <Button
+            variant="secondary"
+            onClick={handleBack}
+            icon={ChevronLeft}
+            disabled={currentStep === 1 || loading}
+          >
+            Back
+          </Button>
+          <Button
+            variant="primary"
+            onClick={handleNext}
+            icon={ChevronRight}
+            loading={loading}
+            disabled={loading}
+          >
+            {currentStep === TOTAL_STEPS ? 'Save & Continue' : 'Next'}
+          </Button>
+        </div>
+      </div>
+    </StudentLayout>
+  )
+}

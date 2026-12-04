@@ -1,0 +1,156 @@
+import React, { useEffect, useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
+import { useAuth } from '../../lib/AuthContext'
+import { useProfile } from '../../hooks/useProfile'
+import { Button } from '../common/Button'
+import { NotificationBell } from '../common/NotificationBell'
+import { 
+  Home,
+  FileText, 
+  Upload,
+  BookOpen, 
+  CheckSquare,
+  User,
+  LogOut,
+  Moon,
+  Sun
+} from 'lucide-react'
+import { formatFullName } from '../../utils/format'
+import { EnrollmentApplication } from '../../types'
+import { isEnrollmentFormComplete } from '../../services/enrollmentService'
+
+interface StudentLayoutProps {
+  children: React.ReactNode
+  currentApplication: EnrollmentApplication | null
+}
+
+export const StudentLayout: React.FC<StudentLayoutProps> = ({ children, currentApplication }) => {
+  const location = useLocation()
+  const { signOut, user } = useAuth()
+  const { profile } = useProfile()
+  const [darkMode, setDarkMode] = useState(
+    () => window.localStorage.getItem('student-portal-theme') === 'dark'
+  )
+
+  useEffect(() => {
+    window.localStorage.setItem('student-portal-theme', darkMode ? 'dark' : 'light')
+  }, [darkMode])
+
+  const handleSignOut = async () => {
+    try {
+      await signOut()
+    } catch (error) {
+      console.error('Error signing out:', error)
+    }
+  }
+
+  const canEditEnrollmentForm =
+    !currentApplication ||
+    currentApplication.status === 'for_revision' ||
+    (currentApplication.status === 'in_progress' &&
+      !isEnrollmentFormComplete(currentApplication))
+
+  const navigation = [
+    { name: 'Dashboard', href: '/student/dashboard', icon: Home },
+    ...(canEditEnrollmentForm
+      ? [{ name: 'Enroll', href: '/student/enroll', icon: FileText }]
+      : []),
+    { name: 'Requirements', href: '/student/requirements', icon: Upload },
+    { name: 'Subjects', href: '/student/subjects', icon: BookOpen },
+    { name: 'Review', href: '/student/review', icon: CheckSquare },
+  ]
+
+  const isActive = (path: string) => location.pathname === path
+
+  return (
+    <div className={`student-portal ${darkMode ? 'student-theme-dark' : ''} min-h-screen bg-gray-50`}>
+      {/* Header */}
+      <header className="bg-white border-b border-gray-200 sticky top-0 z-10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center py-4">
+            {/* Logo */}
+            <Link to="/student/dashboard" className="flex items-center space-x-3">
+              <img src="/logo.jpg" alt="Colegio de Naujan" className="w-12 h-12 rounded-full border-2 border-secondary-400" />
+              <div>
+                <h1 className="text-xl font-bold text-primary-700">SMART ENROLL</h1>
+                <p className="text-xs text-gray-500">Student Portal</p>
+              </div>
+            </Link>
+
+            {/* User Menu */}
+            <div className="flex items-center space-x-4">
+              {/* Notification Bell */}
+              {user && <NotificationBell userId={user.id} />}
+              
+              <div className="hidden md:flex items-center space-x-2">
+                <User className="w-5 h-5 text-gray-600" />
+                <div className="text-sm">
+                  <p className="font-medium text-gray-900">
+                    {profile && 'student_number' in profile
+                      ? formatFullName(profile.first_name, profile.last_name, profile.middle_name)
+                      : user?.email}
+                  </p>
+                  {profile && 'student_number' in profile && profile.student_number && (
+                    <p className="text-xs text-gray-500">{profile.student_number}</p>
+                  )}
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setDarkMode((enabled) => !enabled)}
+                aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+                aria-pressed={darkMode}
+                title={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+                className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-gray-200 text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary-500"
+              >
+                {darkMode ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
+              </button>
+              <Button variant="secondary" size="sm" onClick={handleSignOut} icon={LogOut}>
+                Sign Out
+              </Button>
+            </div>
+          </div>
+
+          {/* Navigation */}
+          <nav className="flex space-x-1 overflow-x-auto pb-2 -mb-px">
+            {navigation.map((item) => {
+              const Icon = item.icon
+              const active = isActive(item.href)
+              return (
+                <Link
+                  key={item.name}
+                  to={item.href}
+                  className={`
+                    flex items-center space-x-2 px-4 py-2 border-b-2 text-sm font-medium transition-colors whitespace-nowrap
+                    ${
+                      active
+                        ? 'border-primary-600 text-primary-600'
+                        : 'border-transparent text-gray-600 hover:text-gray-900 hover:border-gray-300'
+                    }
+                  `}
+                >
+                  <Icon className="w-4 h-4" />
+                  <span>{item.name}</span>
+                </Link>
+              )
+            })}
+          </nav>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {children}
+      </main>
+
+      {/* Footer */}
+      <footer className="bg-white border-t border-gray-200 mt-12">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+          <p className="text-center text-sm text-gray-500">
+            © 2024 Colegio de Naujan. All rights reserved.
+          </p>
+        </div>
+      </footer>
+    </div>
+  )
+}

@@ -1,0 +1,334 @@
+import { supabase } from '../lib/supabase'
+import { StudentProfile, AdminProfile } from '../types'
+import { isValidStudentNumber } from '../utils/validation'
+
+/**
+ * Get student profile by user ID
+ */
+export const getStudentProfile = async (userId: string): Promise<StudentProfile> => {
+  const { data, error } = await supabase
+    .from('student_profiles')
+    .select('*')
+    .eq('user_id', userId)
+    .single()
+
+  if (error) throw error
+  return data as StudentProfile
+}
+
+/**
+ * Update student profile
+ */
+export const updateStudentProfile = async (
+  userId: string,
+  updates: Partial<StudentProfile>
+) => {
+  const { data, error } = await supabase
+    .from('student_profiles')
+    .update(updates)
+    .eq('user_id', userId)
+    .select()
+    .single()
+
+  if (error) throw error
+  return data as StudentProfile
+}
+
+/**
+ * Get admin profile by user ID
+ */
+export const getAdminProfile = async (userId: string): Promise<AdminProfile> => {
+  const { data, error } = await supabase
+    .from('admin_profiles')
+    .select('*')
+    .eq('user_id', userId)
+    .single()
+
+  if (error) throw error
+  return data as AdminProfile
+}
+
+/**
+ * Update admin profile
+ */
+export const updateAdminProfile = async (
+  userId: string,
+  updates: Partial<AdminProfile>
+) => {
+  const { data, error } = await supabase
+    .from('admin_profiles')
+    .update(updates)
+    .eq('user_id', userId)
+    .select()
+    .single()
+
+  if (error) throw error
+  return data as AdminProfile
+}
+
+/**
+ * Check if student number is unique
+ */
+export const isStudentNumberUnique = async (studentNumber: string, excludeUserId?: string): Promise<boolean> => {
+  let query = supabase
+    .from('student_profiles')
+    .select('id')
+    .eq('student_number', studentNumber)
+
+  if (excludeUserId) {
+    query = query.neq('user_id', excludeUserId)
+  }
+
+  const { data, error } = await query.single()
+
+  // If no data found (error), student number is unique
+  return error !== null || data === null
+}
+
+/**
+ * Assign student number (admin only)
+ */
+export const assignStudentNumber = async (studentId: string, studentNumber: string) => {
+  if (!isValidStudentNumber(studentNumber)) {
+    throw new Error('Student number must use the YYYY-NNNN format, for example 2023-0319')
+  }
+
+  // First check if number is unique
+  const isUnique = await isStudentNumberUnique(studentNumber)
+  if (!isUnique) {
+    throw new Error('Student number already exists')
+  }
+
+  const { data, error } = await supabase
+    .from('student_profiles')
+    .update({ student_number: studentNumber })
+    .eq('id', studentId)
+    .select()
+    .single()
+
+  if (error) throw error
+  return data
+}
+
+/**
+ * Get all students (admin/registrar only)
+ */
+export const getAllStudents = async (filters?: {
+  search?: string
+  program_id?: string
+  year_level_id?: string
+}) => {
+  let query = supabase
+    .from('student_profiles')
+    .select(`
+      *,
+      users!inner(email, role, is_active)
+    `)
+    .order('created_at', { ascending: false })
+
+  if (filters?.search) {
+    query = query.or(
+      `first_name.ilike.%${filters.search}%,` +
+      `last_name.ilike.%${filters.search}%,` +
+      `student_number.ilike.%${filters.search}%,` +
+      `email.ilike.%${filters.search}%`
+    )
+  }
+
+  const { data, error } = await query
+
+  if (error) throw error
+  return data
+}
+
+/**
+ * Deactivate student account (admin only)
+ */
+export const deactivateStudent = async (userId: string) => {
+  const { error } = await supabase
+    .from('users')
+    .update({ is_active: false })
+    .eq('id', userId)
+
+  if (error) throw error
+}
+
+/**
+ * Activate student account (admin only)
+ */
+export const activateStudent = async (userId: string) => {
+  const { error } = await supabase
+    .from('users')
+    .update({ is_active: true })
+    .eq('id', userId)
+
+  if (error) throw error
+}
+
+/**
+ * Get student by ID with enrollment details
+ */
+export const getStudentById = async (studentId: string) => {
+  const { data, error } = await supabase
+    .from('student_profiles')
+    .select(`
+      *,
+      users!inner(email, role, is_active, created_at)
+    `)
+    .eq('id', studentId)
+    .single()
+
+  if (error) throw error
+  return data
+}
+
+/**
+ * Get student's enrollment applications
+ */
+export const getStudentEnrollments = async (studentId: string) => {
+  const { data, error } = await supabase
+    .from('enrollment_applications')
+    .select(`
+      *,
+      program:programs(name, code),
+      semester:semesters(name),
+      year_level:year_levels(name),
+      academic_year:academic_years(year_start, year_end)
+    `)
+    .eq('student_id', studentId)
+    .order('created_at', { ascending: false })
+
+  if (error) throw error
+  return data
+}
+
+/**
+ * Update student information (admin only)
+ */
+export const updateStudentInfo = async (
+  studentId: string,
+  updates: Partial<StudentProfile>
+) => {
+  const { data, error } = await supabase
+    .from('student_profiles')
+    .update(updates)
+    .eq('id', studentId)
+    .select()
+    .single()
+
+  if (error) throw error
+  return data
+}
+
+/**
+ * Delete student account (admin only)
+ */
+export const deleteStudent = async (userId: string) => {
+  // This will cascade delete related records based on database constraints
+  const { error } = await supabase
+    .from('users')
+    .delete()
+    .eq('id', userId)
+
+  if (error) throw error
+}
+
+/**
+ * Get students with pagination
+ */
+export const getStudentsPaginated = async (
+  page: number = 1,
+  pageSize: number = 10,
+  filters?: {
+    search?: string
+    program_id?: string
+    year_level_id?: string
+    is_active?: boolean
+  }
+) => {
+  const from = (page - 1) * pageSize
+  const to = from + pageSize - 1
+
+  let query = supabase
+    .from('student_profiles')
+    .select(`
+      *,
+      users!inner(email, role, is_active, created_at)
+    `, { count: 'exact' })
+
+  // Apply filters
+  if (filters?.search) {
+    query = query.or(
+      `first_name.ilike.%${filters.search}%,` +
+      `last_name.ilike.%${filters.search}%,` +
+      `middle_name.ilike.%${filters.search}%,` +
+      `student_number.ilike.%${filters.search}%,` +
+      `email.ilike.%${filters.search}%`
+    )
+  }
+
+  if (filters?.is_active !== undefined) {
+    query = query.eq('users.is_active', filters.is_active)
+  }
+
+  // Order and paginate
+  query = query
+    .order('created_at', { ascending: false })
+    .range(from, to)
+
+  const { data, error, count } = await query
+
+  if (error) throw error
+
+  return {
+    data: data || [],
+    count: count || 0,
+    page,
+    pageSize,
+    totalPages: Math.ceil((count || 0) / pageSize),
+  }
+}
+
+/**
+ * Generate next student number
+ */
+export const generateStudentNumber = async (year: number): Promise<string> => {
+  // Format: YYYY-NNNN (e.g., 2024-0001)
+  const prefix = year.toString()
+
+  // Get the latest student number for this year
+  const { data, error } = await supabase
+    .from('student_profiles')
+    .select('student_number')
+    .like('student_number', `${prefix}-%`)
+    .order('student_number', { ascending: false })
+    .limit(1)
+    .single()
+
+  if (error && error.code !== 'PGRST116') {
+    // PGRST116 is "not found" which is fine
+    throw error
+  }
+
+  let nextNumber = 1
+  if (data?.student_number) {
+    const lastNumber = parseInt(data.student_number.split('-')[1])
+    nextNumber = lastNumber + 1
+  }
+
+  return `${prefix}-${nextNumber.toString().padStart(4, '0')}`
+}
+
+/**
+ * Assign a new student number to the signed-in student's eligible enrollment.
+ */
+export const assignStudentNumberForEnrollment = async (): Promise<string> => {
+  const { data, error } = await supabase.rpc('assign_student_number_for_enrollment')
+
+  if (error) throw error
+  if (typeof data !== 'string') {
+    throw new Error('Student number assignment did not return a valid number')
+  }
+
+  return data
+}

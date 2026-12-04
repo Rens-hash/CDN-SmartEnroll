@@ -1,0 +1,335 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    @apply border-gray-200;
+  }
+  body {
+    @apply bg-gray-50 text-gray-900;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  }
+}
+
+/* Student portal dark theme */
+.student-theme-dark {
+  color-scheme: dark;
+  background-color: #111827;
+  color: #f3f4f6;
+}
+
+.student-theme-dark .bg-white {
+  background-color: #1f2937;
+}
+
+.student-theme-dark .bg-gray-50 {
+  background-color: #111827;
+}
+
+.student-theme-dark .bg-gray-100 {
+  background-color: #374151;
+}
+
+.student-theme-dark .bg-gray-200 {
+  background-color: #4b5563;
+}
+
+.student-theme-dark .text-gray-900 {
+  color: #f9fafb;
+}
+
+.student-theme-dark .text-gray-800 {
+  color: #e5e7eb;
+}
+
+.student-theme-dark .text-gray-700,
+.student-theme-dark .text-gray-600 {
+  color: #d1d5db;
+}
+
+.student-theme-dark .text-gray-500,
+.student-theme-dark .text-gray-400 {
+  color: #9ca3af;
+}
+
+.student-theme-dark .border-gray-100,
+.student-theme-dark .border-gray-200,
+.student-theme-dark .border-gray-300 {
+  border-color: #374151;
+}
+
+.student-theme-dark .card {
+  background-color: #1f2937;
+  border-color: #374151;
+}
+
+.student-theme-dark .input {
+  background-color: #1f2937;
+  border-color: #4b5563;
+  color: #f9fafb;
+}
+
+.student-theme-dark .input::placeholder {
+  color: #9ca3af;
+}
+
+.student-theme-dark [class~="bg-gray-50/40"],
+.student-theme-dark [class~="bg-gray-50/80"] {
+  background-color: #1f2937;
+}
+
+.student-theme-dark [class~="hover:bg-gray-50"]:hover,
+.student-theme-dark [class~="hover:bg-gray-100"]:hover {
+  background-color: #374151;
+}
+
+@layer components {
+  .btn {
+    @apply px-4 py-2 rounded-lg font-medium transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+  
+  .btn-primary {
+    @apply bg-primary-600 text-white hover:bg-primary-700 focus:ring-4 focus:ring-primary-200;
+  }
+  
+  .btn-secondary {
+    @apply bg-secondary-400 text-gray-900 hover:bg-secondary-500 focus:ring-4 focus:ring-secondary-200;
+  }
+  
+  .btn-danger {
+    @apply bg-accent-600 text-white hover:bg-accent-700 focus:ring-4 focus:ring-accent-200;
+  }
+  
+  .input {
+    @apply w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 placeholder:text-gray-400 focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all;
+  }
+  
+  .input-error {
+    @apply border-accent-500 focus:ring-accent-500;
+  }
+  
+  .card {
+    @apply bg-white rounded-lg shadow-sm border border-gray-200 p-6;
+  }
+  
+  .badge {
+    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium;
+  }
+  
+  .badge-success {
+    @apply bg-green-100 text-green-800;
+  }
+  
+  .badge-warning {
+    @apply bg-secondary-100 text-secondary-800;
+  }
+  
+  .badge-danger {
+    @apply bg-accent-100 text-accent-800;
+  }
+  
+  .badge-info {
+    @apply bg-primary-100 text-primary-800;
+  }
+  
+  .badge-gray {
+    @apply bg-gray-100 text-gray-800;
+  }
+}
+
+/* Loading spinner - Navy Blue */
+.spinner {
+  border: 3px solid rgba(30, 69, 144, 0.1);
+  border-top-color: #1e4590;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Custom scrollbar - Gold accent */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #fbbf24;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #f59e0b;
+}
+
+/* ============================================================
+   Landing Page - Animated 3D background
+   ============================================================ */
+.scene {
+  perspective: 1200px;
+  transform-style: preserve-3d;
+}
+
+/* Rotating 3D cube ------------------------------------------ */
+.shape-3d {
+  position: absolute;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.cube {
+  position: relative;
+  width: var(--s, 120px);
+  height: var(--s, 120px);
+  transform-style: preserve-3d;
+  animation: cube-spin 22s linear infinite;
+}
+
+.cube--slow { animation-duration: 34s; }
+.cube--reverse { animation-direction: reverse; }
+
+.cube-face {
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgba(147, 197, 253, 0.35);
+  background: linear-gradient(135deg, rgba(96, 165, 250, 0.28), rgba(30, 69, 144, 0.12));
+  box-shadow: inset 0 0 45px rgba(96, 165, 250, 0.35);
+  backdrop-filter: blur(2px);
+}
+
+.cube--gold .cube-face {
+  border-color: rgba(252, 211, 77, 0.4);
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.28), rgba(217, 119, 6, 0.12));
+  box-shadow: inset 0 0 45px rgba(251, 191, 36, 0.35);
+}
+
+.cube-face--front  { transform: translateZ(calc(var(--s, 120px) / 2)); }
+.cube-face--back   { transform: rotateY(180deg) translateZ(calc(var(--s, 120px) / 2)); }
+.cube-face--right  { transform: rotateY(90deg) translateZ(calc(var(--s, 120px) / 2)); }
+.cube-face--left   { transform: rotateY(-90deg) translateZ(calc(var(--s, 120px) / 2)); }
+.cube-face--top    { transform: rotateX(90deg) translateZ(calc(var(--s, 120px) / 2)); }
+.cube-face--bottom { transform: rotateX(-90deg) translateZ(calc(var(--s, 120px) / 2)); }
+
+/* Glowing floating orbs ------------------------------------- */
+.orb {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(60px);
+  opacity: 0.55;
+  animation: orb-float 14s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Soft aurora glows ----------------------------------------- */
+.aurora {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(90px);
+  opacity: 0.45;
+  animation: aurora-move 18s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Rotating wireframe ring ----------------------------------- */
+.ring-3d {
+  position: absolute;
+  border-radius: 9999px;
+  border: 2px solid rgba(147, 197, 253, 0.3);
+  box-shadow: 0 0 40px rgba(96, 165, 250, 0.25) inset, 0 0 30px rgba(96, 165, 250, 0.2);
+  animation: ring-spin 30s linear infinite;
+}
+
+/* Subtle grid overlay --------------------------------------- */
+.bg-grid {
+  background-image:
+    linear-gradient(rgba(147, 197, 253, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(147, 197, 253, 0.08) 1px, transparent 1px);
+  background-size: 60px 60px;
+  animation: grid-drift 40s linear infinite;
+}
+
+@keyframes cube-spin {
+  0%   { transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg); }
+  100% { transform: rotateX(360deg) rotateY(360deg) rotateZ(180deg); }
+}
+
+@keyframes orb-float {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50%      { transform: translate3d(30px, -40px, 0) scale(1.15); }
+}
+
+@keyframes aurora-move {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  33%      { transform: translate3d(50px, -40px, 0) scale(1.2); }
+  66%      { transform: translate3d(-40px, 40px, 0) scale(0.95); }
+}
+
+@keyframes ring-spin {
+  0%   { transform: rotateX(70deg) rotateZ(0deg); }
+  100% { transform: rotateX(70deg) rotateZ(360deg); }
+}
+
+@keyframes grid-drift {
+  0%   { background-position: 0 0; }
+  100% { background-position: 60px 60px; }
+}
+
+/* ============================================================
+   Modern UI helpers
+   ============================================================ */
+/* Frosted glass surface */
+.glass-card {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.auth-glass-card {
+  color-scheme: dark;
+}
+
+.auth-glass-card label {
+  color: #e2e8f0;
+}
+
+.auth-glass-card .text-gray-500,
+.auth-glass-card .text-gray-600 {
+  color: #cbd5e1;
+}
+
+.auth-glass-card .text-red-600 {
+  color: #fca5a5;
+}
+
+/* Entrance reveal */
+.reveal {
+  opacity: 0;
+  animation: fade-up 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(28px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Scroll parallax — driven by --scroll-y (set on <html> while scrolling) */
+.parallax {
+  transform: translate3d(0, calc(var(--scroll-y, 0) * 1px * var(--p, 0.2)), 0);
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cube, .orb, .aurora, .ring-3d, .bg-grid { animation: none; }
+  .reveal { opacity: 1; animation: none; }
+  .parallax { transform: none; }
+}

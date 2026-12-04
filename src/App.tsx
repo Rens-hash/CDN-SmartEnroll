@@ -1,0 +1,164 @@
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom'
+import { AuthProvider } from './lib/AuthContext'
+import { ProtectedRoute } from './components/common/ProtectedRoute'
+
+// Public Pages
+import LandingPage from './pages/LandingPage'
+
+// Auth Pages
+import LoginPage from './pages/auth/LoginPage'
+import RegisterPage from './pages/auth/RegisterPage'
+
+// Student Pages
+import StudentDashboard from './pages/student/StudentDashboard'
+import EnrollmentForm from './pages/student/EnrollmentForm'
+import RequirementsPage from './pages/student/RequirementsPage'
+import SubjectSelectionPage from './pages/student/SubjectSelectionPage'
+import EnrollmentReviewPage from './pages/student/EnrollmentReviewPage'
+
+// Admin Pages
+import AdminDashboard from './pages/admin/AdminDashboard'
+import StudentManagementPage from './pages/admin/StudentManagementPage'
+import EnrollmentManagementPage from './pages/admin/EnrollmentManagementPage'
+import RequirementsManagementPage from './pages/admin/RequirementsManagementPage'
+import ProgramManagementPage from './pages/admin/ProgramManagementPage'
+import SubjectManagementPage from './pages/admin/SubjectManagementPage'
+import ScheduleManagementPage from './pages/admin/ScheduleManagementPage'
+import EnrollmentPeriodPage from './pages/admin/EnrollmentPeriodPage'
+import ReportsPage from './pages/admin/ReportsPage'
+
+function App() {
+  return (
+    <Router>
+      <AuthProvider>
+        <Routes>
+          {/* Public Routes */}
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+          
+          {/* Student Routes */}
+          <Route
+            path="/student/dashboard"
+            element={
+              <ProtectedRoute allowedRoles={['student']}>
+                <StudentDashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/student/enroll"
+            element={
+              <ProtectedRoute allowedRoles={['student']}>
+                <EnrollmentForm />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/student/requirements"
+            element={
+              <ProtectedRoute allowedRoles={['student']}>
+                <RequirementsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/student/subjects"
+            element={
+              <ProtectedRoute allowedRoles={['student']}>
+                <SubjectSelectionPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/student/review"
+            element={
+              <ProtectedRoute allowedRoles={['student']}>
+                <EnrollmentReviewPage />
+              </ProtectedRoute>
+            }
+          />
+          
+          {/* Admin Routes */}
+          <Route
+            path="/admin/dashboard"
+            element={
+              <ProtectedRoute allowedRoles={['admin', 'registrar']}>
+                <AdminDashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/students"
+            element={
+              <ProtectedRoute allowedRoles={['admin', 'registrar']}>
+                <StudentManagementPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/enrollments"
+            element={
+              <ProtectedRoute allowedRoles={['admin', 'registrar']}>
+                <EnrollmentManagementPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/requirements"
+            element={
+              <ProtectedRoute allowedRoles={['admin']}>
+                <RequirementsManagementPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/programs"
+            element={
+              <ProtectedRoute allowedRoles={['admin']}>
+                <ProgramManagementPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/subjects"
+            element={
+              <ProtectedRoute allowedRoles={['admin']}>
+                <SubjectManagementPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/schedules"
+            element={
+              <ProtectedRoute allowedRoles={['admin']}>
+                <ScheduleManagementPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/enrollment-period"
+            element={
+              <ProtectedRoute allowedRoles={['admin']}>
+                <EnrollmentPeriodPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/reports"
+            element={
+              <ProtectedRoute allowedRoles={['admin', 'registrar']}>
+                <ReportsPage />
+              </ProtectedRoute>
+            }
+          />
+          
+          {/* Default Redirect */}
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </AuthProvider>
+    </Router>
+  )
+}
+
+export default App
