@@ -142,7 +142,7 @@ export default function AdminDashboard() {
       <div>
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">
+          <h1 className="mb-2 text-2xl font-bold text-gray-900 sm:text-3xl">
             {role === 'registrar' ? 'Registrar Dashboard' : 'Dashboard'}
           </h1>
           <p className="text-gray-600">

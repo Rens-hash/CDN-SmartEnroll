@@ -322,9 +322,9 @@ export default function ScheduleManagementPage() {
   return (
     <AdminLayout>
       <div>
-        <div className="flex justify-between items-center mb-8">
+        <div className="mb-6 flex flex-col gap-4 sm:mb-8 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900 mb-2">
+            <h1 className="mb-2 text-2xl font-bold text-gray-900 sm:text-3xl">
               Schedule & Section Management
             </h1>
             <p className="text-gray-600">
@@ -335,6 +335,7 @@ export default function ScheduleManagementPage() {
             variant="primary"
             icon={Plus}
             onClick={activeTab === 'sections' ? handleCreateSection : handleCreateSchedule}
+            className="w-full sm:w-auto"
           >
             Add {activeTab === 'sections' ? 'Section' : 'Schedule'}
           </Button>
@@ -345,10 +346,10 @@ export default function ScheduleManagementPage() {
 
         {/* Tabs */}
         <div className="mb-6 border-b border-gray-200">
-          <div className="flex gap-8">
+          <div className="flex gap-4 overflow-x-auto sm:gap-8">
             <button
               onClick={() => setActiveTab('sections')}
-              className={`pb-4 px-2 font-medium transition-colors ${
+              className={`shrink-0 whitespace-nowrap pb-4 px-2 font-medium transition-colors ${
                 activeTab === 'sections'
                   ? 'text-primary-600 border-b-2 border-primary-600'
                   : 'text-gray-500 hover:text-gray-700'
@@ -358,7 +359,7 @@ export default function ScheduleManagementPage() {
             </button>
             <button
               onClick={() => setActiveTab('schedules')}
-              className={`pb-4 px-2 font-medium transition-colors ${
+              className={`shrink-0 whitespace-nowrap pb-4 px-2 font-medium transition-colors ${
                 activeTab === 'schedules'
                   ? 'text-primary-600 border-b-2 border-primary-600'
                   : 'text-gray-500 hover:text-gray-700'
@@ -576,7 +577,7 @@ export default function ScheduleManagementPage() {
                   required
                   placeholder="e.g., BSCS-1A"
                 />
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <Select
                     label="Semester"
                     value={sectionForm.semester_id}
@@ -711,7 +712,7 @@ export default function ScheduleManagementPage() {
                     label: day,
                   }))}
                 />
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <Input
                     type="time"
                     label="Start Time"

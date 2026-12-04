@@ -50,6 +50,16 @@ VITE_SUPABASE_URL=your_project_url_here
 VITE_SUPABASE_ANON_KEY=your_anon_key_here
 ```
 
+### Vercel deployment
+
+Vercel does not read your local `.env` file. In the Vercel dashboard, open the project,
+go to **Settings → Environment Variables**, and add `VITE_SUPABASE_URL` and
+`VITE_SUPABASE_ANON_KEY` using the Project URL and anon/public key from Supabase
+**Project Settings → API**. Select the environments where the app should run
+(Production and Preview as needed), save, and redeploy so Vite can include the values
+in the new build. Only use the anon/public key in this frontend; never use the
+service-role key.
+
 ## Step 3: Run Database Migrations
 
 Execute the SQL migration files in order using the Supabase SQL Editor:

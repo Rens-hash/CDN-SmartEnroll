@@ -306,7 +306,7 @@ export default function ReportsPage() {
     <AdminLayout>
       <div>
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">Reports & Analytics</h1>
+          <h1 className="mb-2 text-2xl font-bold text-gray-900 sm:text-3xl">Reports & Analytics</h1>
           <p className="text-gray-600">Generate and export comprehensive reports</p>
         </div>
 
@@ -342,7 +342,7 @@ export default function ReportsPage() {
         </div>
 
         <Card>
-          <div className="p-6">
+          <div className="p-4 sm:p-6">
             <h2 className="text-lg font-semibold text-gray-900 mb-4">Report Filters</h2>
             
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">

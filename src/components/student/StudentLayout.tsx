@@ -66,19 +66,19 @@ export const StudentLayout: React.FC<StudentLayoutProps> = ({ children, currentA
     <div className={`student-portal ${darkMode ? 'student-theme-dark' : ''} min-h-screen bg-gray-50`}>
       {/* Header */}
       <header className="bg-white border-b border-gray-200 sticky top-0 z-10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center py-4">
+        <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between gap-2 py-3 sm:py-4">
             {/* Logo */}
-            <Link to="/student/dashboard" className="flex items-center space-x-3">
-              <img src="/logo.jpg" alt="Colegio de Naujan" className="w-12 h-12 rounded-full border-2 border-secondary-400" />
+            <Link to="/student/dashboard" className="flex min-w-0 items-center gap-2 sm:gap-3">
+              <img src="/logo.jpg" alt="Colegio de Naujan" className="h-10 w-10 shrink-0 rounded-full border-2 border-secondary-400 sm:h-12 sm:w-12" />
               <div>
-                <h1 className="text-xl font-bold text-primary-700">SMART ENROLL</h1>
+                <h1 className="text-base font-bold text-primary-700 sm:text-xl">SMART ENROLL</h1>
                 <p className="text-xs text-gray-500">Student Portal</p>
               </div>
             </Link>
 
             {/* User Menu */}
-            <div className="flex items-center space-x-4">
+            <div className="flex shrink-0 items-center gap-1 sm:gap-4">
               {/* Notification Bell */}
               {user && <NotificationBell userId={user.id} />}
               
@@ -105,8 +105,15 @@ export const StudentLayout: React.FC<StudentLayoutProps> = ({ children, currentA
               >
                 {darkMode ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
               </button>
-              <Button variant="secondary" size="sm" onClick={handleSignOut} icon={LogOut}>
-                Sign Out
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={handleSignOut}
+                icon={LogOut}
+                aria-label="Sign out"
+                className="px-2 sm:px-3"
+              >
+                <span className="hidden sm:inline">Sign Out</span>
               </Button>
             </div>
           </div>
@@ -139,13 +146,13 @@ export const StudentLayout: React.FC<StudentLayoutProps> = ({ children, currentA
       </header>
 
       {/* Main Content */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <main className="mx-auto max-w-7xl px-3 py-5 sm:px-6 sm:py-8 lg:px-8">
         {children}
       </main>
 
       {/* Footer */}
       <footer className="bg-white border-t border-gray-200 mt-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <div className="mx-auto max-w-7xl px-3 py-5 sm:px-6 sm:py-6 lg:px-8">
           <p className="text-center text-sm text-gray-500">
             © 2024 Colegio de Naujan. All rights reserved.
           </p>

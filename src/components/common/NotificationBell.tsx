@@ -132,7 +132,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({ userId }) =>
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-96 bg-white rounded-lg shadow-lg border border-gray-200 z-50">
+        <div className="absolute right-0 z-50 mt-2 max-h-[calc(100dvh-5rem)] w-[calc(100vw-1.5rem)] max-w-96 overflow-hidden rounded-lg border border-gray-200 bg-white shadow-lg sm:w-96">
           <div className="border-b border-gray-200 px-4 py-3 flex items-center justify-between">
             <h3 className="text-sm font-semibold text-gray-900">
               Notifications {unreadCount > 0 && `(${unreadCount})`}
@@ -147,7 +147,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({ userId }) =>
             )}
           </div>
 
-          <div className="max-h-96 overflow-y-auto">
+          <div className="max-h-[calc(100dvh-9rem)] overflow-y-auto">
             {loading ? (
               <div className="p-8 text-center text-gray-500">
                 <div className="animate-spin w-8 h-8 border-4 border-primary-500 border-t-transparent rounded-full mx-auto"></div>

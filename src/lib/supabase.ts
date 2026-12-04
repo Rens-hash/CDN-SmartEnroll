@@ -12,7 +12,9 @@ const hasValidCredentials =
   (supabaseUrl.startsWith('http://') || supabaseUrl.startsWith('https://'))
 
 if (!hasValidCredentials) {
-  console.warn('⚠️ Supabase credentials not configured. Please update your .env file.')
+  console.warn(
+    'Supabase configuration is missing or invalid. Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in the deployment environment.'
+  )
 }
 
 // Use dummy values if credentials are invalid to prevent crash

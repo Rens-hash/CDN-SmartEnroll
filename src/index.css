@@ -110,7 +110,7 @@
   }
   
   .card {
-    @apply bg-white rounded-lg shadow-sm border border-gray-200 p-6;
+    @apply bg-white rounded-lg shadow-sm border border-gray-200 p-4 sm:p-6;
   }
   
   .badge {
@@ -135,6 +135,17 @@
   
   .badge-gray {
     @apply bg-gray-100 text-gray-800;
+  }
+}
+
+@media (max-width: 639px) {
+  .overflow-x-auto > table {
+    min-width: 40rem;
+  }
+
+  .fixed.inset-0 > .bg-white.rounded-lg {
+    max-height: calc(100dvh - 2rem);
+    overflow-y: auto;
   }
 }
 

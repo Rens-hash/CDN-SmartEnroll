@@ -33,7 +33,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   useEffect(() => {
     // Check if Supabase credentials are configured
     if (!isSupabaseConfigured) {
-      setInitError('Supabase credentials not configured. Please update your .env file with valid credentials.')
+      setInitError(
+        'Supabase configuration is missing or invalid. Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in Vercel, then redeploy.'
+      )
       setLoading(false)
       return
     }
@@ -168,14 +170,19 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
               Setup Instructions:
             </h2>
             <ol style={{ marginLeft: '1.5rem', color: '#4b5563', lineHeight: '1.8' }}>
-              <li>Create a free account at <a href="https://supabase.com" target="_blank" style={{ color: '#2563eb' }}>supabase.com</a></li>
-              <li>Create a new project</li>
-              <li>Go to Project Settings → API</li>
-              <li>Copy your Project URL and anon/public key</li>
-              <li>Update the <code style={{ backgroundColor: '#e5e7eb', padding: '2px 6px', borderRadius: '3px' }}>.env</code> file in your project root</li>
-              <li>Restart the development server</li>
+              <li>In Vercel, open your project and go to Settings → Environment Variables.</li>
+              <li>
+                Add <code style={{ backgroundColor: '#e5e7eb', padding: '2px 6px', borderRadius: '3px' }}>VITE_SUPABASE_URL</code> and{' '}
+                <code style={{ backgroundColor: '#e5e7eb', padding: '2px 6px', borderRadius: '3px' }}>VITE_SUPABASE_ANON_KEY</code>
+                {' '}using the Project URL and anon/public key from Supabase Project Settings → API.
+              </li>
+              <li>Select Production (and Preview if needed), save, then redeploy the latest deployment.</li>
+              <li>For local development, put the same values in the root `.env` file and restart `npm run dev`.</li>
             </ol>
           </div>
+          <p style={{ color: '#4b5563', marginBottom: '1rem', fontSize: '0.9rem', lineHeight: '1.6' }}>
+            Vite reads these values during the build. Use only the anon/public key in the frontend; never use the Supabase service-role key.
+          </p>
           <div style={{ backgroundColor: '#fef3c7', padding: '1rem', borderRadius: '4px', border: '1px solid #fcd34d' }}>
             <strong style={{ color: '#92400e' }}>Note:</strong>
             <p style={{ color: '#78350f', marginTop: '0.5rem', fontSize: '0.9rem' }}>

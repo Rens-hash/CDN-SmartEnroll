@@ -213,7 +213,7 @@ export default function ProgramManagementPage() {
       <div>
         <div className="flex justify-between items-center mb-8">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900 mb-2">
+            <h1 className="mb-2 text-2xl font-bold text-gray-900 sm:text-3xl">
               Program Management
             </h1>
             <p className="text-gray-600">
@@ -226,7 +226,7 @@ export default function ProgramManagementPage() {
         {success && <Alert variant="success" message={success} onClose={() => setSuccess('')} className="mb-6" />}
 
         {/* Tabs */}
-        <div className="flex gap-4 mb-6">
+        <div className="mb-6 flex flex-wrap gap-2">
           <button
             onClick={() => setActiveTab('programs')}
             className={`px-4 py-2 font-medium rounded-lg ${
@@ -421,8 +421,8 @@ export default function ProgramManagementPage() {
                   <X className="w-5 h-5" />
                 </button>
               </div>
-              <div className="p-6 space-y-4">
-                <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-4 p-4 sm:p-6">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <Input
                     label="Program Code"
                     value={programForm.code}

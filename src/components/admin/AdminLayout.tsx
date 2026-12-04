@@ -56,9 +56,9 @@ export function AdminLayout({ children }: AdminLayoutProps) {
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
       <header className="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-40">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16">
-            <div className="flex items-center gap-4">
+        <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8">
+          <div className="flex min-h-16 items-center justify-between gap-2 py-2 sm:gap-4">
+            <div className="flex min-w-0 items-center gap-2 sm:gap-4">
               <button
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
                 className="lg:hidden p-2 rounded-md text-gray-600 hover:bg-gray-100"
@@ -69,16 +69,16 @@ export function AdminLayout({ children }: AdminLayoutProps) {
                   <Menu className="w-6 h-6" />
                 )}
               </button>
-              <Link to="/admin/dashboard" className="flex items-center gap-2">
-                <img src="/logo.jpg" alt="Colegio de Naujan" className="w-10 h-10 rounded-full border-2 border-secondary-400" />
-                <div>
-                  <h1 className="text-lg font-bold text-primary-700">SMART ENROLL</h1>
+              <Link to="/admin/dashboard" className="flex min-w-0 items-center gap-2">
+                <img src="/logo.jpg" alt="Colegio de Naujan" className="h-9 w-9 shrink-0 rounded-full border-2 border-secondary-400 sm:h-10 sm:w-10" />
+                <div className="min-w-0">
+                  <h1 className="truncate text-base font-bold text-primary-700 sm:text-lg">SMART ENROLL</h1>
                   <p className="text-xs text-gray-500">{portalName}</p>
                 </div>
               </Link>
             </div>
 
-            <div className="flex items-center gap-4">
+            <div className="flex shrink-0 items-center gap-2 sm:gap-4">
               {/* Notification Bell */}
               {user && <NotificationBell userId={user.id} />}
               
@@ -88,7 +88,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
               </div>
               <button
                 onClick={handleSignOut}
-                className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
+                className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-100 sm:px-4"
               >
                 <LogOut className="w-4 h-4" />
                 <span className="hidden sm:inline">Sign Out</span>
@@ -98,7 +98,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
         </div>
       </header>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="mx-auto max-w-7xl px-3 py-5 sm:px-6 sm:py-8 lg:px-8">
         <div className="flex flex-col lg:flex-row gap-8">
           {/* Sidebar Navigation - Desktop */}
           <nav className="hidden lg:block w-64 flex-shrink-0">
@@ -130,7 +130,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
           {/* Mobile Navigation */}
           {mobileMenuOpen && (
             <div className="lg:hidden fixed inset-0 z-50 bg-black bg-opacity-50">
-              <div className="bg-white w-64 h-full p-4 shadow-xl">
+              <div className="h-full w-64 max-w-[85vw] overflow-y-auto bg-white p-4 shadow-xl">
                 <div className="flex justify-between items-center mb-6">
                   <h2 className="text-lg font-semibold text-gray-900">Menu</h2>
                   <button
@@ -173,7 +173,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
 
       {/* Footer */}
       <footer className="bg-white border-t border-gray-200 mt-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <div className="mx-auto max-w-7xl px-3 py-5 sm:px-6 sm:py-6 lg:px-8">
           <p className="text-center text-sm text-gray-600">
             © 2024 Colegio de Naujan - SMART ENROLL System
           </p>

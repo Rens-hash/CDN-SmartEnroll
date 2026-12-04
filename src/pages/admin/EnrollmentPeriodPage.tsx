@@ -290,9 +290,9 @@ export default function EnrollmentPeriodPage() {
   return (
     <AdminLayout>
       <div>
-        <div className="flex justify-between items-center mb-8">
+        <div className="mb-6 flex flex-col gap-4 sm:mb-8 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900 mb-2">
+            <h1 className="mb-2 text-2xl font-bold text-gray-900 sm:text-3xl">
               Enrollment Period Configuration
             </h1>
             <p className="text-gray-600">
@@ -303,6 +303,7 @@ export default function EnrollmentPeriodPage() {
             variant="primary"
             icon={Plus}
             onClick={activeTab === 'periods' ? handleCreatePeriod : handleCreateYear}
+            className="w-full sm:w-auto"
           >
             Add {activeTab === 'periods' ? 'Period' : 'Academic Year'}
           </Button>
@@ -322,10 +323,10 @@ export default function EnrollmentPeriodPage() {
 
         {/* Tabs */}
         <div className="mb-6 border-b border-gray-200">
-          <div className="flex gap-8">
+          <div className="flex gap-4 overflow-x-auto sm:gap-8">
             <button
               onClick={() => setActiveTab('periods')}
-              className={`pb-4 px-2 font-medium transition-colors ${
+              className={`shrink-0 whitespace-nowrap pb-4 px-2 font-medium transition-colors ${
                 activeTab === 'periods'
                   ? 'text-primary-600 border-b-2 border-primary-600'
                   : 'text-gray-500 hover:text-gray-700'
@@ -335,7 +336,7 @@ export default function EnrollmentPeriodPage() {
             </button>
             <button
               onClick={() => setActiveTab('years')}
-              className={`pb-4 px-2 font-medium transition-colors ${
+              className={`shrink-0 whitespace-nowrap pb-4 px-2 font-medium transition-colors ${
                 activeTab === 'years'
                   ? 'text-primary-600 border-b-2 border-primary-600'
                   : 'text-gray-500 hover:text-gray-700'

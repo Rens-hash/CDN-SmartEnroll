@@ -9,7 +9,7 @@ interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
 export const Input = React.forwardRef<HTMLInputElement, InputProps>(
   ({ label, error, helperText, className = '', ...props }, ref) => {
     return (
-      <div className="w-full">
+      <div className="w-full min-w-0">
         {label && (
           <label className="block text-sm font-medium text-gray-700 mb-1">
             {label}
@@ -18,7 +18,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
         )}
         <input
           ref={ref}
-          className={`input ${error ? 'input-error' : ''} ${className}`}
+          className={`input min-w-0 ${error ? 'input-error' : ''} ${className}`}
           {...props}
         />
         {error && <p className="mt-1 text-sm text-red-600">{error}</p>}

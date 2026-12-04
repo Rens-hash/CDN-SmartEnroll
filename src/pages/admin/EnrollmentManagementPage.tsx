@@ -268,7 +268,7 @@ export default function EnrollmentManagementPage() {
       <div>
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">
+          <h1 className="mb-2 text-2xl font-bold text-gray-900 sm:text-3xl">
             Enrollment Management
           </h1>
           <p className="text-gray-600">
@@ -542,7 +542,7 @@ export default function EnrollmentManagementPage() {
                   <h4 className="font-semibold text-gray-900 mb-3">
                     Student Information
                   </h4>
-                  <div className="grid grid-cols-2 gap-4 text-sm">
+                  <div className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
                     <div>
                       <label className="text-gray-600">Name</label>
                       <p className="text-gray-900 font-medium">
@@ -577,7 +577,7 @@ export default function EnrollmentManagementPage() {
                   <h4 className="font-semibold text-gray-900 mb-3">
                     Academic Information
                   </h4>
-                  <div className="grid grid-cols-2 gap-4 text-sm">
+                  <div className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
                     <div>
                       <label className="text-gray-600">Program</label>
                       <p className="text-gray-900 font-medium">

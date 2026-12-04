@@ -157,16 +157,16 @@ export default function SubjectManagementPage() {
   return (
     <AdminLayout>
       <div>
-        <div className="flex justify-between items-center mb-8">
+        <div className="mb-6 flex flex-col gap-4 sm:mb-8 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900 mb-2">
+            <h1 className="mb-2 text-2xl font-bold text-gray-900 sm:text-3xl">
               Subject Management
             </h1>
             <p className="text-gray-600">
               Manage course subjects and units
             </p>
           </div>
-          <Button variant="primary" icon={Plus} onClick={handleCreate}>
+          <Button variant="primary" icon={Plus} onClick={handleCreate} className="w-full sm:w-auto">
             Add Subject
           </Button>
         </div>
@@ -312,7 +312,7 @@ export default function SubjectManagementPage() {
                     required
                   />
                 </div>
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <Input
                     type="number"
                     label="Lecture Units"

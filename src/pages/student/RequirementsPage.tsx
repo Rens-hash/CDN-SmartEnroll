@@ -210,7 +210,7 @@ export default function RequirementsPage() {
       <div className="max-w-4xl mx-auto">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">My Requirements</h1>
+          <h1 className="mb-2 text-2xl font-bold text-gray-900 sm:text-3xl">My Requirements</h1>
           <p className="text-gray-600">
             Upload all required documents for your enrollment application
           </p>
@@ -366,12 +366,13 @@ export default function RequirementsPage() {
         )}
 
         {/* Navigation Buttons */}
-        <div className="flex justify-between mt-8">
+        <div className="mt-8 flex flex-col-reverse gap-3 sm:flex-row sm:justify-between">
           <Button
             variant="secondary"
             onClick={() => navigate(
               canEditEnrollmentForm ? '/student/enroll' : '/student/dashboard'
             )}
+            className="w-full sm:w-auto"
           >
             {canEditEnrollmentForm ? 'Back to Enrollment Form' : 'Back to Dashboard'}
           </Button>
@@ -379,6 +380,7 @@ export default function RequirementsPage() {
             variant="primary"
             onClick={() => navigate('/student/subjects')}
             disabled={!completionStatus.complete}
+            className="w-full sm:w-auto"
           >
             Continue to Subject Selection
           </Button>

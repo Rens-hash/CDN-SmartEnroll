@@ -210,7 +210,7 @@ export default function StudentManagementPage() {
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900 mb-2">
+            <h1 className="mb-2 text-2xl font-bold text-gray-900 sm:text-3xl">
               Student Management
             </h1>
             <p className="text-gray-600">
@@ -462,7 +462,7 @@ export default function StudentManagementPage() {
                 </button>
               </div>
               <div className="p-6">
-                <div className="grid grid-cols-2 gap-4 mb-6">
+                <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div>
                     <label className="text-sm font-medium text-gray-700">Full Name</label>
                     <p className="text-gray-900 mt-1">

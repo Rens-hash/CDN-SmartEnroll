@@ -136,16 +136,16 @@ export default function RequirementsManagementPage() {
   return (
     <AdminLayout>
       <div>
-        <div className="flex justify-between items-center mb-8">
+        <div className="mb-6 flex flex-col gap-4 sm:mb-8 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900 mb-2">
+            <h1 className="mb-2 text-2xl font-bold text-gray-900 sm:text-3xl">
               Requirements Management
             </h1>
             <p className="text-gray-600">
               Configure document requirements for enrollment
             </p>
           </div>
-          <Button variant="primary" icon={Plus} onClick={handleCreate}>
+          <Button variant="primary" icon={Plus} onClick={handleCreate} className="w-full sm:w-auto">
             Add Requirement
           </Button>
         </div>

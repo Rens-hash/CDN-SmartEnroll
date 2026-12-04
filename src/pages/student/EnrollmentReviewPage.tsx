@@ -169,7 +169,7 @@ export default function EnrollmentReviewPage() {
       <div className="max-w-5xl mx-auto">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">
+          <h1 className="mb-2 text-2xl font-bold text-gray-900 sm:text-3xl">
             Review Your Enrollment
           </h1>
           <p className="text-gray-600">
@@ -634,10 +634,11 @@ export default function EnrollmentReviewPage() {
         </Card>
 
         {/* Actions */}
-        <div className="flex justify-between">
+        <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-between">
           <Button
             variant="secondary"
             onClick={() => navigate('/student/subjects')}
+            className="w-full sm:w-auto"
           >
             Back to Subjects
           </Button>
@@ -650,6 +651,7 @@ export default function EnrollmentReviewPage() {
               enrolledSchedules.length === 0 ||
               documents.some((d) => d.status !== 'verified')
             }
+            className="w-full sm:w-auto"
           >
             Submit Enrollment
           </Button>

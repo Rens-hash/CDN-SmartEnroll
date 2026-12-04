@@ -199,7 +199,7 @@ export default function SubjectSelectionPage() {
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">Subject Selection</h1>
+          <h1 className="mb-2 text-2xl font-bold text-gray-900 sm:text-3xl">Subject Selection</h1>
           <p className="text-gray-600">
             Browse available subjects and select your class schedules for this semester
           </p>
@@ -446,10 +446,11 @@ export default function SubjectSelectionPage() {
         </div>
 
         {/* Navigation */}
-        <div className="flex justify-between mt-8">
+        <div className="mt-8 flex flex-col-reverse gap-3 sm:flex-row sm:justify-between">
           <Button
             variant="secondary"
             onClick={() => navigate('/student/requirements')}
+            className="w-full sm:w-auto"
           >
             Back to Requirements
           </Button>
@@ -457,6 +458,7 @@ export default function SubjectSelectionPage() {
             variant="primary"
             onClick={() => navigate('/student/review')}
             disabled={enrolledSchedules.length === 0}
+            className="w-full sm:w-auto"
           >
             Continue to Review
           </Button>

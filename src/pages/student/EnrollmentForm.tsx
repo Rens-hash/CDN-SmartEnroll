@@ -377,7 +377,7 @@ export default function EnrollmentForm() {
       <div className="max-w-4xl mx-auto">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">Enrollment Application</h1>
+          <h1 className="mb-2 text-2xl font-bold text-gray-900 sm:text-3xl">Enrollment Application</h1>
           <p className="text-gray-600">
             Complete all required information to process your enrollment
           </p>
@@ -413,11 +413,11 @@ export default function EnrollmentForm() {
               </div>
             ))}
           </div>
-          <div className="flex justify-between mt-2">
-            <span className="text-xs text-gray-600">Student Info</span>
-            <span className="text-xs text-gray-600">Academic Info</span>
-            <span className="text-xs text-gray-600">Parent/Guardian</span>
-            <span className="text-xs text-gray-600">Background</span>
+          <div className="mt-2 grid grid-cols-4 gap-1 text-center">
+            <span className="text-[10px] leading-tight text-gray-600 sm:text-xs">Student Info</span>
+            <span className="text-[10px] leading-tight text-gray-600 sm:text-xs">Academic Info</span>
+            <span className="text-[10px] leading-tight text-gray-600 sm:text-xs">Parent/Guardian</span>
+            <span className="text-[10px] leading-tight text-gray-600 sm:text-xs">Background</span>
           </div>
         </div>
 
@@ -432,12 +432,13 @@ export default function EnrollmentForm() {
         </Card>
 
         {/* Navigation Buttons */}
-        <div className="flex justify-between mt-6">
+        <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-between">
           <Button
             variant="secondary"
             onClick={handleBack}
             icon={ChevronLeft}
             disabled={currentStep === 1 || loading}
+            className="w-full sm:w-auto"
           >
             Back
           </Button>
@@ -447,6 +448,7 @@ export default function EnrollmentForm() {
             icon={ChevronRight}
             loading={loading}
             disabled={loading}
+            className="w-full sm:w-auto"
           >
             {currentStep === TOTAL_STEPS ? 'Save & Continue' : 'Next'}
           </Button>
