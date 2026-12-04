@@ -58,7 +58,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
       <header className="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-40">
         <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8">
           <div className="flex min-h-16 items-center justify-between gap-2 py-2 sm:gap-4">
-            <div className="flex min-w-0 items-center gap-2 sm:gap-4">
+            <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-4">
               <button
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
                 className="lg:hidden p-2 rounded-md text-gray-600 hover:bg-gray-100"
@@ -82,9 +82,9 @@ export function AdminLayout({ children }: AdminLayoutProps) {
               {/* Notification Bell */}
               {user && <NotificationBell userId={user.id} />}
               
-              <div className="hidden sm:block text-right">
+              <div className="hidden min-w-0 max-w-40 text-right sm:block">
                 <p className="text-sm font-medium text-gray-900">{roleName}</p>
-                <p className="text-xs text-gray-500">{user?.email}</p>
+                <p className="truncate text-xs text-gray-500">{user?.email}</p>
               </div>
               <button
                 onClick={handleSignOut}

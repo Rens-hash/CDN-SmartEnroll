@@ -69,10 +69,10 @@ export const StudentLayout: React.FC<StudentLayoutProps> = ({ children, currentA
         <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between gap-2 py-3 sm:py-4">
             {/* Logo */}
-            <Link to="/student/dashboard" className="flex min-w-0 items-center gap-2 sm:gap-3">
+            <Link to="/student/dashboard" className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
               <img src="/logo.jpg" alt="Colegio de Naujan" className="h-10 w-10 shrink-0 rounded-full border-2 border-secondary-400 sm:h-12 sm:w-12" />
-              <div>
-                <h1 className="text-base font-bold text-primary-700 sm:text-xl">SMART ENROLL</h1>
+              <div className="min-w-0">
+                <h1 className="truncate text-sm font-bold text-primary-700 sm:text-xl">SMART ENROLL</h1>
                 <p className="text-xs text-gray-500">Student Portal</p>
               </div>
             </Link>
@@ -82,16 +82,16 @@ export const StudentLayout: React.FC<StudentLayoutProps> = ({ children, currentA
               {/* Notification Bell */}
               {user && <NotificationBell userId={user.id} />}
               
-              <div className="hidden md:flex items-center space-x-2">
-                <User className="w-5 h-5 text-gray-600" />
-                <div className="text-sm">
-                  <p className="font-medium text-gray-900">
+              <div className="hidden min-w-0 max-w-40 items-center space-x-2 md:flex">
+                <User className="h-5 w-5 shrink-0 text-gray-600" />
+                <div className="min-w-0 text-sm">
+                  <p className="truncate font-medium text-gray-900">
                     {profile && 'student_number' in profile
                       ? formatFullName(profile.first_name, profile.last_name, profile.middle_name)
                       : user?.email}
                   </p>
                   {profile && 'student_number' in profile && profile.student_number && (
-                    <p className="text-xs text-gray-500">{profile.student_number}</p>
+                    <p className="truncate text-xs text-gray-500">{profile.student_number}</p>
                   )}
                 </div>
               </div>
