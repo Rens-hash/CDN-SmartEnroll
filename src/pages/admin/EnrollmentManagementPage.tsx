@@ -725,9 +725,7 @@ export default function EnrollmentManagementPage() {
                       <p className="text-gray-900">
                         {selectedApplication.is_4ps_member === null || selectedApplication.is_4ps_member === undefined
                           ? 'Not provided'
-                          : selectedApplication.is_4ps_member
-                            ? `Yes - ${selectedApplication.four_ps_inclusive_years || 'Years not provided'}`
-                            : 'No'}
+                          : selectedApplication.is_4ps_member ? 'Yes' : 'No'}
                       </p>
                     </div>
                   </div>

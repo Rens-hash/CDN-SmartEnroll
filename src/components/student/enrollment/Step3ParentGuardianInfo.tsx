@@ -9,6 +9,20 @@ interface Step3Props {
 }
 
 export const Step3ParentGuardianInfo: React.FC<Step3Props> = ({ formData, updateFormData }) => {
+  const setIndigenousMembership = (value: 'yes' | 'no') => {
+    const membership = formData.indigenousMembership === value ? '' : value
+    updateFormData({
+      indigenousMembership: membership,
+      indigenousGroup: membership === 'yes' ? formData.indigenousGroup : '',
+    })
+  }
+
+  const setFourPsMembership = (value: 'yes' | 'no') => {
+    updateFormData({
+      fourPsMembership: formData.fourPsMembership === value ? '' : value,
+    })
+  }
+
   return (
     <div>
       <h3 className="text-xl font-semibold text-gray-900 mb-6">Personal and Family Information</h3>
@@ -48,22 +62,24 @@ export const Step3ParentGuardianInfo: React.FC<Step3Props> = ({ formData, update
         <div className="border-t pt-6">
           <h4 className="font-medium text-gray-900 mb-4">Community and Assistance Programs</h4>
           <div className="space-y-4">
-            <Select
-              label="Are you a member of an Indigenous group?"
-              value={formData.indigenousMembership}
-              onChange={(e) => {
-                const value = e.target.value as '' | 'yes' | 'no'
-                updateFormData({
-                  indigenousMembership: value,
-                  indigenousGroup: value === 'yes' ? formData.indigenousGroup : '',
-                })
-              }}
-              required
-              options={[
-                { value: 'yes', label: 'Yes' },
-                { value: 'no', label: 'No' },
-              ]}
-            />
+            <div role="group" aria-required="true" aria-labelledby="indigenous-membership-label">
+              <p id="indigenous-membership-label" className="mb-2 text-sm font-medium text-gray-700">
+                Are you a member of an Indigenous group?
+              </p>
+              <div className="flex gap-6">
+                {(['yes', 'no'] as const).map((value) => (
+                  <label key={value} className="inline-flex cursor-pointer items-center gap-2 text-sm text-gray-700">
+                    <input
+                      type="checkbox"
+                      className="h-4 w-4 accent-blue-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+                      checked={formData.indigenousMembership === value}
+                      onChange={() => setIndigenousMembership(value)}
+                    />
+                    {value === 'yes' ? 'Yes' : 'No'}
+                  </label>
+                ))}
+              </div>
+            </div>
             {formData.indigenousMembership === 'yes' && (
               <Input
                 label="Indigenous Group"
@@ -74,31 +90,24 @@ export const Step3ParentGuardianInfo: React.FC<Step3Props> = ({ formData, update
               />
             )}
 
-            <Select
-              label="Are you a member of the Pantawid Pamilyang Pilipino Program (4Ps)?"
-              value={formData.fourPsMembership}
-              onChange={(e) => {
-                const value = e.target.value as '' | 'yes' | 'no'
-                updateFormData({
-                  fourPsMembership: value,
-                  fourPsInclusiveYears: value === 'yes' ? formData.fourPsInclusiveYears : '',
-                })
-              }}
-              required
-              options={[
-                { value: 'yes', label: 'Yes' },
-                { value: 'no', label: 'No' },
-              ]}
-            />
-            {formData.fourPsMembership === 'yes' && (
-              <Input
-                label="4Ps Inclusive Years"
-                value={formData.fourPsInclusiveYears || ''}
-                onChange={(e) => updateFormData({ fourPsInclusiveYears: e.target.value })}
-                required
-                placeholder="e.g., 2018-2024"
-              />
-            )}
+            <div role="group" aria-required="true" aria-labelledby="four-ps-membership-label">
+              <p id="four-ps-membership-label" className="mb-2 text-sm font-medium text-gray-700">
+                Are you a member of the Pantawid Pamilyang Pilipino Program (4Ps)?
+              </p>
+              <div className="flex gap-6">
+                {(['yes', 'no'] as const).map((value) => (
+                  <label key={value} className="inline-flex cursor-pointer items-center gap-2 text-sm text-gray-700">
+                    <input
+                      type="checkbox"
+                      className="h-4 w-4 accent-blue-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+                      checked={formData.fourPsMembership === value}
+                      onChange={() => setFourPsMembership(value)}
+                    />
+                    {value === 'yes' ? 'Yes' : 'No'}
+                  </label>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
 

@@ -394,7 +394,6 @@ type PrintableEnrollment = {
   is_indigenous?: boolean | null
   indigenous_group?: string | null
   is_4ps_member?: boolean | null
-  four_ps_inclusive_years?: string | null
   previous_school?: string | null
   previous_school_name?: string | null
   last_year_level?: string | null
@@ -502,8 +501,23 @@ export const printStudentInformationForm = (
     const text = value === null || value === undefined ? '' : String(value).trim()
     return `<div class="line-field ${size}"><span class="field-label">${label}</span><span class="field-value">${text ? escapePrintValue(text) : '&nbsp;'}</span></div>`
   }
-  const membershipStatus = (value: boolean | null | undefined) =>
-    value === null || value === undefined ? '' : value ? 'Yes' : 'No'
+  const membershipOption = (
+    selected: boolean | null | undefined,
+    option: boolean,
+    label: string
+  ) => `<span class="membership-option"><span class="membership-check">${selected === option ? '&#10003;' : '&nbsp;'}</span>${label}</span>`
+  const membershipRow = (
+    label: string,
+    selected: boolean | null | undefined,
+    detail = ''
+  ) => `
+    <div class="data-row membership-row">
+      <span class="membership-label">${label}</span>
+      ${membershipOption(selected, true, 'Yes')}
+      ${membershipOption(selected, false, 'No')}
+      ${detail}
+    </div>
+  `
 
   const registrationCopy = (copyLabel: string) => `
     <section class="registration-copy">
@@ -539,12 +553,7 @@ export const printStudentInformationForm = (
   const informationCopy = (copyLabel: string) => `
     <section class="information-copy">
       <div class="reference-row"><span>Reference No.</span><span class="reference-value">${escapePrintValue(enrollment?.reference_number || '')}</span></div>
-      <div class="information-brand-row">
-        <img class="brand-banner" src="${escapePrintValue(brandHeaderUrl)}" alt="Colegio de Naujan and municipal logos">
-        <div class="form-code">CDN Form Reg. 001</div>
-      </div>
       <div class="information-title">
-        <img class="school-seal" src="${escapePrintValue(schoolLogoUrl)}" alt="Colegio de Naujan seal">
         <h2>STUDENT INFORMATION FORM</h2>
       </div>
       <div class="information-fields">
@@ -559,8 +568,8 @@ export const printStudentInformationForm = (
         <div class="data-row single">${lineField('PARENTS:', enrollment?.parents, 'grow')}</div>
         <div class="data-row">${lineField('GUARDIAN:', enrollment?.parent_guardian_name, 'grow')} ${lineField('RELATIONSHIP:', enrollment?.parent_guardian_relationship, 'grow')} ${lineField('MOBILE NO.:', enrollment?.parent_guardian_contact, 'grow')}</div>
         <div class="data-row single">${lineField('GUARDIAN ADDRESS:', enrollment?.parent_guardian_address, 'grow')}</div>
-        <div class="data-row">${lineField('INDIGENOUS GROUP MEMBER:', membershipStatus(enrollment?.is_indigenous), 'grow')} ${lineField('IF YES, SPECIFY GROUP:', enrollment?.indigenous_group, 'grow')}</div>
-        <div class="data-row">${lineField('4Ps MEMBER:', membershipStatus(enrollment?.is_4ps_member), 'grow')} ${lineField('INCLUSIVE YEARS:', enrollment?.four_ps_inclusive_years, 'grow')}</div>
+        ${membershipRow('INDIGENOUS GROUP MEMBER:', enrollment?.is_indigenous, lineField('GROUP:', enrollment?.indigenous_group, 'grow'))}
+        ${membershipRow('4Ps MEMBER:', enrollment?.is_4ps_member)}
         <div class="data-row">${lineField('ELEMENTARY - PRIMARY:', enrollment?.elementary_primary_school, 'grow')} ${lineField('YEARS:', enrollment?.elementary_primary_inclusive_years, 'years-field')}</div>
         <div class="data-row">${lineField('ELEMENTARY - INTERMEDIATE:', enrollment?.elementary_intermediate_school, 'grow')} ${lineField('YEARS:', enrollment?.elementary_intermediate_inclusive_years, 'years-field')}</div>
         <div class="data-row single">${lineField('ELEMENTARY ADDRESS:', enrollment?.elementary_intermediate_address, 'grow')}</div>
@@ -632,17 +641,17 @@ export const printStudentInformationForm = (
     .approval-block .signature-line { width: 95%; height: 0.22in; }
     .copy-label { position: absolute; bottom: 0.02in; right: 0.1in; font-size: 7pt; }
     .signature-line { display: block; border-bottom: 1px solid #111; }
-    .information-brand-row { position: relative; display: flex; align-items: center; justify-content: center; height: 0.57in; }
-    .information-brand-row .brand-banner { width: 3.3in; height: 0.57in; }
-    .information-brand-row .form-code { top: 0; left: 0; font-size: 6pt; }
-    .information-title { position: relative; display: flex; align-items: center; justify-content: center; height: 0.19in; margin: 0.01in 0 0.02in; }
+    .information-title { display: flex; align-items: center; justify-content: center; height: 0.19in; margin: 0.01in 0 0.02in; }
     .information-title h2 { margin: 0; font-size: 8pt; text-align: center; }
-    .information-title .school-seal { width: 0.16in; height: 0.16in; }
     .information-fields { font-size: 6pt; }
     .information-copy .data-row { min-height: 0.12in; margin: 0.009in 0; gap: 0.07in; }
     .information-copy .field-value { min-height: 0.12in; }
     .information-copy .line-field { gap: 0.025in; }
     .information-copy .line-field.years-field { flex: 0.45; }
+    .information-copy .membership-row { align-items: center; }
+    .membership-label { flex: 0 0 1.65in; }
+    .membership-option { display: inline-flex; align-items: center; gap: 0.025in; }
+    .membership-check { display: inline-flex; align-items: center; justify-content: center; width: 0.11in; height: 0.11in; border: 1px solid #111; font-size: 5pt; line-height: 1; }
     .pledge-title { margin: 0.06in 0 0.02in; font-size: 7pt; text-align: center; }
     .pledge-text { margin: 0; font-size: 5.8pt; line-height: 1.15; text-align: justify; }
     .information-signature { display: flex; flex-direction: column; align-items: center; width: 2in; margin: 0.1in auto 0; font-size: 6pt; }

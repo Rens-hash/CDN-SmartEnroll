@@ -451,9 +451,7 @@ export default function EnrollmentReviewPage() {
                 <p className="text-gray-900">
                   {currentApplication.is_4ps_member === null || currentApplication.is_4ps_member === undefined
                     ? 'Not provided'
-                    : currentApplication.is_4ps_member
-                      ? `Yes - ${currentApplication.four_ps_inclusive_years || 'Years not provided'}`
-                      : 'No'}
+                    : currentApplication.is_4ps_member ? 'Yes' : 'No'}
                 </p>
               </div>
               <div>

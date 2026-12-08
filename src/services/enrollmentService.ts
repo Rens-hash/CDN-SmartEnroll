@@ -88,7 +88,6 @@ export const isEnrollmentFormComplete = (
     && application.is_4ps_member !== null
     && application.is_4ps_member !== undefined
     && (!application.is_indigenous || Boolean(application.indigenous_group?.trim()))
-    && (!application.is_4ps_member || Boolean(application.four_ps_inclusive_years?.trim()))
 }
 
 /**

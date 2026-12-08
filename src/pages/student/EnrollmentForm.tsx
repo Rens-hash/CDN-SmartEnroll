@@ -73,7 +73,6 @@ export type EnrollmentFormData = {
   indigenousMembership: '' | 'yes' | 'no'
   indigenousGroup?: string
   fourPsMembership: '' | 'yes' | 'no'
-  fourPsInclusiveYears?: string
   
   // Step 4: Educational Background
   previousSchoolName?: string
@@ -212,7 +211,6 @@ export default function EnrollmentForm() {
               currentApplication.is_4ps_member === undefined
               ? ''
               : currentApplication.is_4ps_member ? 'yes' : 'no',
-            fourPsInclusiveYears: currentApplication.four_ps_inclusive_years || undefined,
             previousSchoolName: currentApplication.previous_school_name || undefined,
             previousSchoolAddress: currentApplication.previous_school_address || undefined,
             lastYearLevel: currentApplication.last_year_level || undefined,
@@ -391,7 +389,6 @@ export default function EnrollmentForm() {
           formData.indigenousMembership &&
           formData.fourPsMembership &&
           (formData.indigenousMembership !== 'yes' || formData.indigenousGroup?.trim()) &&
-          (formData.fourPsMembership !== 'yes' || formData.fourPsInclusiveYears?.trim()) &&
           formData.parentGuardianName &&
           formData.parentGuardianRelationship &&
           formData.parentGuardianContact &&
@@ -469,9 +466,7 @@ export default function EnrollmentForm() {
         is_4ps_member: formData.fourPsMembership === ''
           ? null
           : formData.fourPsMembership === 'yes',
-        four_ps_inclusive_years: formData.fourPsMembership === 'yes'
-          ? formData.fourPsInclusiveYears
-          : null,
+        four_ps_inclusive_years: null,
         previous_school_name: formData.previousSchoolName,
         previous_school_address: formData.previousSchoolAddress,
         last_year_level: formData.lastYearLevel,
