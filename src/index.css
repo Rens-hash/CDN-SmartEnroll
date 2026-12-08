@@ -204,6 +204,19 @@
     max-height: calc(100dvh - 2rem);
     overflow-y: auto;
   }
+
+  .landing-background .aurora,
+  .landing-background .orb,
+  .landing-background .ring-3d,
+  .landing-background .cube,
+  .landing-background .bg-grid {
+    display: none;
+  }
+
+  .landing-background .parallax {
+    transform: none;
+    will-change: auto;
+  }
 }
 
 /* Loading spinner - Navy Blue */

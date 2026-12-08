@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { createContext, useContext } from 'react'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../../lib/AuthContext'
 import { NotificationBell } from '../common/NotificationBell'
@@ -25,6 +25,15 @@ interface AdminLayoutProps {
 }
 
 export function AdminLayout({ children }: AdminLayoutProps) {
+  const isNested = useContext(AdminLayoutContext)
+  if (isNested) return <>{children}</>
+
+  return <AdminLayoutShell>{children}</AdminLayoutShell>
+}
+
+const AdminLayoutContext = createContext(false)
+
+function AdminLayoutShell({ children }: AdminLayoutProps) {
   const { user, role, signOut } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
@@ -36,6 +45,10 @@ export function AdminLayout({ children }: AdminLayoutProps) {
   React.useEffect(() => {
     window.localStorage.setItem('admin-portal-theme', darkMode ? 'dark' : 'light')
   }, [darkMode])
+
+  React.useEffect(() => {
+    setMobileMenuOpen(false)
+  }, [location.pathname])
 
   const handleSignOut = async () => {
     await signOut()
@@ -64,6 +77,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
   const isActive = (href: string) => location.pathname === href
 
   return (
+    <AdminLayoutContext.Provider value={true}>
     <div className={`admin-portal ${darkMode ? 'portal-theme-dark' : ''} min-h-screen bg-gray-50`}>
       {/* Header */}
       <header className="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-40">
@@ -202,5 +216,6 @@ export function AdminLayout({ children }: AdminLayoutProps) {
         </div>
       </footer>
     </div>
+    </AdminLayoutContext.Provider>
   )
 }

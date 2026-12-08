@@ -103,7 +103,7 @@ export default function LandingPage() {
 
   return (
     <div className="relative min-h-screen overflow-x-hidden text-white">
-      <AnimatedBackground />
+      <AnimatedBackground className="landing-background" />
 
       {contentLoadError && (
         <div
@@ -226,7 +226,7 @@ export default function LandingPage() {
       {/* ===== Hero ===== */}
       <section className="relative mx-auto flex min-h-screen max-w-7xl flex-col items-center justify-center px-4 pt-28 pb-16 text-center sm:px-6 lg:items-end lg:text-right lg:px-8">
         <div
-          className="pointer-events-none absolute inset-y-0 left-1/2 w-screen -translate-x-1/2 overflow-hidden"
+          className="pointer-events-none absolute inset-y-0 left-1/2 hidden w-screen -translate-x-1/2 overflow-hidden sm:block"
           aria-hidden="true"
         >
           {heroImages.map((image, index) => (
@@ -234,7 +234,7 @@ export default function LandingPage() {
               key={`${image}-${index}`}
               src={image}
               alt=""
-              className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ease-out ${
+              className={`absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-1000 ease-out ${
                 index === activeHero ? 'opacity-100' : 'opacity-0'
               }`}
             />
@@ -326,6 +326,22 @@ export default function LandingPage() {
             ))}
           </div>
         )}
+
+        <div
+          className="relative z-10 mt-8 h-[24svh] min-h-40 w-full max-w-xl sm:hidden"
+          aria-hidden="true"
+        >
+          {heroImages.map((image, index) => (
+            <img
+              key={`mobile-${image}-${index}`}
+              src={image}
+              alt=""
+              className={`absolute inset-0 h-full w-full object-contain object-[center_20%] transition-opacity duration-300 ease-out ${
+                index === activeHero ? 'opacity-100' : 'opacity-0'
+              }`}
+            />
+          ))}
+        </div>
       </section>
 
       {/* ===== LPT Achievement ===== */}

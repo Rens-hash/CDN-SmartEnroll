@@ -1,6 +1,9 @@
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom'
+import { BrowserRouter as Router, Routes, Route, Navigate, Outlet } from 'react-router-dom'
 import { AuthProvider } from './lib/AuthContext'
 import { ProtectedRoute } from './components/common/ProtectedRoute'
+import { StudentLayout } from './components/student/StudentLayout'
+import { AdminLayout } from './components/admin/AdminLayout'
+import { EnrollmentProvider } from './hooks/useEnrollment'
 
 // Public Pages
 import LandingPage from './pages/LandingPage'
@@ -41,6 +44,17 @@ function App() {
           <Route path="/register" element={<RegisterPage />} />
           
           {/* Student Routes */}
+          <Route
+            element={
+              <ProtectedRoute allowedRoles={['student']}>
+                <EnrollmentProvider>
+                  <StudentLayout>
+                    <Outlet />
+                  </StudentLayout>
+                </EnrollmentProvider>
+              </ProtectedRoute>
+            }
+          >
           <Route
             path="/student/dashboard"
             element={
@@ -97,8 +111,18 @@ function App() {
               </ProtectedRoute>
             }
           />
+          </Route>
           
           {/* Admin Routes */}
+          <Route
+            element={
+              <ProtectedRoute allowedRoles={['admin', 'registrar']}>
+                <AdminLayout>
+                  <Outlet />
+                </AdminLayout>
+              </ProtectedRoute>
+            }
+          >
           <Route
             path="/admin/dashboard"
             element={
@@ -179,6 +203,7 @@ function App() {
               </ProtectedRoute>
             }
           />
+          </Route>
           
           {/* Default Redirect */}
           <Route path="*" element={<Navigate to="/" replace />} />

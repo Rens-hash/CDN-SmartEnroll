@@ -1,9 +1,11 @@
-import React, { useEffect, useState } from 'react'
+import React, { createContext, useContext, useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useAuth } from '../../lib/AuthContext'
 import { useProfile } from '../../hooks/useProfile'
+import { useEnrollment } from '../../hooks/useEnrollment'
 import { Button } from '../common/Button'
 import { NotificationBell } from '../common/NotificationBell'
+import { Loading } from '../common/Loading'
 import { 
   Home,
   FileText, 
@@ -22,13 +24,23 @@ import { isEnrollmentFormComplete } from '../../services/enrollmentService'
 
 interface StudentLayoutProps {
   children: React.ReactNode
-  currentApplication: EnrollmentApplication | null
+  currentApplication?: EnrollmentApplication | null
 }
 
-export const StudentLayout: React.FC<StudentLayoutProps> = ({ children, currentApplication }) => {
+const StudentLayoutContext = createContext(false)
+
+export const StudentLayout: React.FC<StudentLayoutProps> = (props) => {
+  const isNested = useContext(StudentLayoutContext)
+  if (isNested) return <>{props.children}</>
+
+  return <StudentLayoutShell {...props} />
+}
+
+const StudentLayoutShell: React.FC<StudentLayoutProps> = ({ children, currentApplication }) => {
   const location = useLocation()
   const { signOut, user } = useAuth()
   const { profile } = useProfile()
+  const enrollment = useEnrollment()
   const [darkMode, setDarkMode] = useState(
     () => window.localStorage.getItem('student-portal-theme') === 'dark'
   )
@@ -36,6 +48,10 @@ export const StudentLayout: React.FC<StudentLayoutProps> = ({ children, currentA
   useEffect(() => {
     window.localStorage.setItem('student-portal-theme', darkMode ? 'dark' : 'light')
   }, [darkMode])
+
+  if (enrollment.loading) {
+    return <Loading fullScreen message="Loading your portal..." />
+  }
 
   const handleSignOut = async () => {
     try {
@@ -45,11 +61,12 @@ export const StudentLayout: React.FC<StudentLayoutProps> = ({ children, currentA
     }
   }
 
+  const activeApplication = currentApplication ?? enrollment.currentApplication
   const canEditEnrollmentForm =
-    !currentApplication ||
-    currentApplication.status === 'for_revision' ||
-    (currentApplication.status === 'in_progress' &&
-      !isEnrollmentFormComplete(currentApplication))
+    !activeApplication ||
+    activeApplication.status === 'for_revision' ||
+    (activeApplication.status === 'in_progress' &&
+      !isEnrollmentFormComplete(activeApplication))
   const studentProfile = profile && 'student_number' in profile ? profile : null
   const profileComplete = isStudentProfileComplete(studentProfile)
 
@@ -70,6 +87,7 @@ export const StudentLayout: React.FC<StudentLayoutProps> = ({ children, currentA
   const isActive = (path: string) => location.pathname === path
 
   return (
+    <StudentLayoutContext.Provider value={true}>
     <div className={`student-portal ${darkMode ? 'portal-theme-dark' : ''} min-h-screen bg-gray-50`}>
       {/* Header */}
       <header className="bg-white border-b border-gray-200 sticky top-0 z-10">
@@ -166,5 +184,6 @@ export const StudentLayout: React.FC<StudentLayoutProps> = ({ children, currentA
         </div>
       </footer>
     </div>
+    </StudentLayoutContext.Provider>
   )
 }
