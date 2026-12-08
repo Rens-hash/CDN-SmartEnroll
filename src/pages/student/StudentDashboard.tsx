@@ -1,4 +1,3 @@
-import React from 'react'
 import { Link } from 'react-router-dom'
 import { StudentLayout } from '../../components/student/StudentLayout'
 import { StatCard } from '../../components/student/StatCard'
@@ -15,9 +14,7 @@ import {
   FileText, 
   Calendar, 
   BookOpen, 
-  CheckCircle, 
   Clock,
-  AlertCircle,
   TrendingUp
 } from 'lucide-react'
 import { formatFullName, formatEnrollmentStatus, formatAcademicYear } from '../../utils/format'
@@ -41,7 +38,7 @@ export default function StudentDashboard() {
     )
   }
 
-  const studentName = profile && 'first_name' in profile
+  const studentName = profile && 'date_of_birth' in profile
     ? formatFullName(profile.first_name, profile.last_name, profile.middle_name)
     : 'Student'
 

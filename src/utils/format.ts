@@ -108,13 +108,15 @@ export const formatPhoneNumber = (phone: string): string => {
  * Format address
  */
 export const formatAddress = (
-  address: string,
-  city: string,
-  province: string,
+  address?: string,
+  barangay?: string,
+  city?: string,
+  province?: string,
   postalCode?: string
 ): string => {
-  const parts = [address, city, province]
-  if (postalCode) parts.push(postalCode)
+  const parts = [address, barangay, city, province, postalCode].filter(
+    (part): part is string => Boolean(part?.trim())
+  )
   return parts.join(', ')
 }
 

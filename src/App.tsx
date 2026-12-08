@@ -26,6 +26,7 @@ import SubjectManagementPage from './pages/admin/SubjectManagementPage'
 import ScheduleManagementPage from './pages/admin/ScheduleManagementPage'
 import EnrollmentPeriodPage from './pages/admin/EnrollmentPeriodPage'
 import ReportsPage from './pages/admin/ReportsPage'
+import LandingPageManagementPage from './pages/admin/LandingPageManagementPage'
 
 function App() {
   return (
@@ -149,6 +150,14 @@ function App() {
             element={
               <ProtectedRoute allowedRoles={['admin', 'registrar']}>
                 <ReportsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/landing-page"
+            element={
+              <ProtectedRoute allowedRoles={['admin']}>
+                <LandingPageManagementPage />
               </ProtectedRoute>
             }
           />

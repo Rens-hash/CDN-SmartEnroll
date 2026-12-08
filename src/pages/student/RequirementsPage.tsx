@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { StudentLayout } from '../../components/student/StudentLayout'
 import { Card } from '../../components/common/Card'
@@ -28,10 +28,9 @@ import {
   Clock,
   AlertTriangle,
   Trash2,
-  Eye,
   RefreshCw
 } from 'lucide-react'
-import { formatFileSize, formatRelativeTime, formatRequirementStatus } from '../../utils/format'
+import { formatFileSize, formatRelativeTime } from '../../utils/format'
 
 export default function RequirementsPage() {
   const navigate = useNavigate()

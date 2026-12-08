@@ -23,6 +23,8 @@ export interface StudentProfile {
   contact_number: string
   email: string
   address: string
+  street_address?: string
+  barangay?: string
   city: string
   province: string
   postal_code: string
@@ -234,6 +236,7 @@ export interface EnrollmentApplication {
   previous_school_address?: string
   last_year_level?: string
   previous_academic_year?: string
+  last_school_year_attended?: string
   submitted_at?: string
   reviewed_at?: string
   reviewed_by?: string

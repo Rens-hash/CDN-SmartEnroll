@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import { useState, useEffect } from 'react'
 import { AdminLayout } from '../../components/admin/AdminLayout'
 import { Card } from '../../components/common/Card'
 import { Button } from '../../components/common/Button'
@@ -15,23 +15,20 @@ import {
   getApplicationDocuments,
   getApplicationSubjects,
 } from '../../services/enrollmentService'
-import { getActivePrograms, getSemesters, getActiveAcademicYear } from '../../services/academicService'
+import { getActivePrograms, getSemesters } from '../../services/academicService'
 import { getDocumentUrl } from '../../services/documentService'
 import {
   Search,
-  Filter,
   Eye,
   CheckCircle,
-  XCircle,
   Clock,
   FileText,
   BookOpen,
-  AlertCircle,
   X,
   Download,
   MessageSquare,
 } from 'lucide-react'
-import { formatFullName, formatDate, formatStatus, formatTimeRange } from '../../utils/format'
+import { formatFullName, formatDate, formatStatus } from '../../utils/format'
 import { EnrollmentStatus } from '../../types'
 
 export default function EnrollmentManagementPage() {

@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../lib/AuthContext'
 import AnimatedBackground from '../components/common/AnimatedBackground'
@@ -23,71 +23,55 @@ import {
   Building2,
   Award,
 } from 'lucide-react'
+import { DEFAULT_LANDING_NEWS, DEFAULT_LANDING_PAGE_CONTENT } from '../data/landingPageDefaults'
+import { isSupabaseConfigured } from '../lib/supabase'
+import { getLandingPageContent, getPublishedLandingNews } from '../services/landingPageService'
 
-const CONTACT = {
-  address: 'Santiago, Naujan, Oriental Mindoro 5204, Philippines',
-  email: 'colegiodenaujan@gmail.com',
-  facebook: 'https://www.facebook.com/people/Colegio-De-Naujan/61574804835893/',
-  mapsQuery: 'Santiago, Naujan, Oriental Mindoro 5204',
+const FEATURE_ICONS = {
+  clipboard: ClipboardList,
+  book: BookOpen,
+  shield: ShieldCheck,
+  graduation: GraduationCap,
 }
-
-const CAMPUS_STREET_VIEW =
-  'https://www.google.com/maps/embed?pb=!4v1796700000000!6m8!1m7!1sKKHxF0qc3pdvFeuuPP4FaA!2m2!1d13.3066964!2d121.2920006!3f139.58!4f-5.45!5f0.7820865974627469'
-
-const NEWS = [
-  {
-    tag: 'Milestone',
-    date: 'April 29, 2026',
-    title: 'Pioneer batch holds first-ever commencement exercises',
-    description:
-      'CHED MIMAROPA joined the pioneer graduation of Colegio de Naujan — a milestone in the municipality’s effort to expand access to free, quality tertiary education.',
-    href: 'https://mimaropa.ched.gov.ph/',
-  },
-  {
-    tag: 'Achievement',
-    date: 'October 21, 2026',
-    title: 'Student places 2nd in Local Governance Quiz Bee',
-    description:
-      'Colegio de Naujan student Katrina T. Rufino placed second in the Local Governance Quiz Bee held during Local Government Code Month in Calapan City.',
-    href: 'https://ormindoro.gov.ph/2026/10/23/mga-mag-aaral-ng-limang-paaralan-sa-ormin-nagtagisan-sa-local-governance-quiz-bee/',
-  },
-] as const
-
-const FEATURES = [
-  {
-    icon: ClipboardList,
-    title: 'Online Enrollment',
-    description: 'Complete your enrollment in a guided step-by-step process — anytime, anywhere.',
-  },
-  {
-    icon: BookOpen,
-    title: 'Subject Selection',
-    description: 'Browse available subjects and sections, then build your ideal class schedule.',
-  },
-  {
-    icon: ShieldCheck,
-    title: 'Secure & Verified',
-    description: 'Your records are protected with role-based access and verified submissions.',
-  },
-  {
-    icon: GraduationCap,
-    title: 'Track Your Progress',
-    description: 'Monitor requirements, status, and confirmation in one student dashboard.',
-  },
-] as const
-
-const STEPS = [
-  { title: 'Create an account', description: 'Register as a student with your email address.' },
-  { title: 'Fill out the form', description: 'Submit your personal, academic, and guardian details.' },
-  { title: 'Get enrolled', description: 'Upload requirements and wait for confirmation from the registrar.' },
-] as const
 
 export default function LandingPage() {
   const { user, role } = useAuth()
   const [menuOpen, setMenuOpen] = useState(false)
+  const [content, setContent] = useState(DEFAULT_LANDING_PAGE_CONTENT)
+  const [news, setNews] = useState(DEFAULT_LANDING_NEWS)
+  const [contentLoadError, setContentLoadError] = useState(false)
 
   const isLoggedIn = Boolean(user && role)
   const dashboardPath = role === 'student' ? '/student/dashboard' : '/admin/dashboard'
+
+  useEffect(() => {
+    if (!isSupabaseConfigured) return
+
+    let cancelled = false
+    void Promise.allSettled([getLandingPageContent(), getPublishedLandingNews()]).then(
+      ([contentResult, newsResult]) => {
+        if (cancelled) return
+
+        if (contentResult.status === 'fulfilled') {
+          setContent(contentResult.value)
+        } else {
+          console.error('Failed to load public landing page content:', contentResult.reason)
+          setContentLoadError(true)
+        }
+
+        if (newsResult.status === 'fulfilled') {
+          setNews(newsResult.value)
+        } else {
+          console.error('Failed to load public landing page news:', newsResult.reason)
+          setContentLoadError(true)
+        }
+      }
+    )
+
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
   const navLinks = [
     { label: 'Features', href: '#features' },
@@ -101,6 +85,15 @@ export default function LandingPage() {
   return (
     <div className="relative min-h-screen overflow-x-hidden text-white">
       <AnimatedBackground />
+
+      {contentLoadError && (
+        <div
+          role="alert"
+          className="fixed inset-x-4 top-24 z-40 mx-auto max-w-3xl rounded-xl border border-amber-300/30 bg-primary-950/95 p-3 text-center text-sm text-amber-100 shadow-lg"
+        >
+          Some landing page information could not be refreshed. Showing the saved default content.
+        </div>
+      )}
 
       {/* ===== Navigation ===== */}
       <header className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-4 sm:pt-4">
@@ -219,7 +212,7 @@ export default function LandingPage() {
         >
           <iframe
             title="Google Maps Street View near Colegio de Naujan"
-            src={CAMPUS_STREET_VIEW}
+            src={content.hero.streetViewEmbedUrl}
             className="absolute inset-0 h-full w-full border-0"
             loading="eager"
             referrerPolicy="no-referrer-when-downgrade"
@@ -229,16 +222,16 @@ export default function LandingPage() {
 
         <span className="reveal mb-6 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-1.5 text-xs font-medium text-primary-100 backdrop-blur-sm sm:text-sm">
           <Sparkles className="h-3.5 w-3.5 text-secondary-300" />
-          Enrollment is now open for the new school year
+          {content.hero.announcement}
         </span>
 
         <h1
           className="reveal max-w-4xl text-4xl font-extrabold leading-[1.1] tracking-tight drop-shadow-sm sm:text-5xl lg:text-7xl"
           style={{ animationDelay: '0.1s' }}
         >
-          Enroll at Colegio de Naujan the{' '}
+          {content.hero.titlePrefix}{' '}
           <span className="bg-gradient-to-r from-secondary-200 via-secondary-400 to-secondary-500 bg-clip-text text-transparent">
-            smart way
+            {content.hero.titleHighlight}
           </span>
         </h1>
 
@@ -246,8 +239,7 @@ export default function LandingPage() {
           className="reveal mt-6 max-w-2xl text-base text-primary-100 sm:text-lg"
           style={{ animationDelay: '0.2s' }}
         >
-          SMART ENROLL is the official online enrollment portal — a fast, secure, and paperless way
-          for students to register, choose subjects, and complete requirements from any device.
+          {content.hero.description}
         </p>
 
         <div
@@ -284,11 +276,7 @@ export default function LandingPage() {
           className="reveal mt-16 grid w-full max-w-3xl grid-cols-3 gap-3 sm:gap-6"
           style={{ animationDelay: '0.4s' }}
         >
-          {[
-            { value: '100%', label: 'Paperless' },
-            { value: '24/7', label: 'Available online' },
-            { value: '3', label: 'Easy steps' },
-          ].map((stat) => (
+          {content.hero.stats.map((stat) => (
             <div key={stat.label} className="glass-card rounded-2xl p-4 sm:p-5">
               <p className="bg-gradient-to-r from-white to-secondary-200 bg-clip-text text-2xl font-bold text-transparent sm:text-3xl">
                 {stat.value}
@@ -312,17 +300,16 @@ export default function LandingPage() {
             </div>
             <div>
               <p className="text-sm font-semibold uppercase tracking-[0.2em] text-secondary-300">
-                Colegio de Naujan achievement
+                {content.lpt.eyebrow}
               </p>
               <h2 className="mt-2 text-4xl font-extrabold tracking-tight sm:text-5xl">
                 <span className="bg-gradient-to-r from-secondary-200 to-secondary-400 bg-clip-text text-transparent">
-                  100%
+                  {content.lpt.percentage}
                 </span>{' '}
-                LPT passing rate
+                {content.lpt.heading}
               </h2>
               <p className="mt-3 max-w-2xl text-base text-primary-100 sm:text-lg">
-                Celebrating the success of Colegio de Naujan’s Licensure Examination for
-                Professional Teachers (LPT) passers.
+                {content.lpt.description}
               </p>
             </div>
           </div>
@@ -336,11 +323,11 @@ export default function LandingPage() {
       >
         <div className="mx-auto mb-10 max-w-2xl text-center">
           <span className="glass-card mb-4 inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-medium text-primary-100 sm:text-sm">
-            <BookOpen className="h-3.5 w-3.5 text-secondary-300" /> TESDA &amp; LGU-Naujan scholarship
+            <BookOpen className="h-3.5 w-3.5 text-secondary-300" /> {content.tesda.eyebrow}
           </span>
-          <h2 className="text-3xl font-bold sm:text-4xl">Train for a career in computer servicing</h2>
+          <h2 className="text-3xl font-bold sm:text-4xl">{content.tesda.heading}</h2>
           <p className="mt-4 text-primary-100">
-            Explore the Computer Systems Servicing NC II TechVoc program offered through Colegio de Naujan.
+            {content.tesda.description}
           </p>
         </div>
 
@@ -349,17 +336,12 @@ export default function LandingPage() {
             <p className="text-sm font-semibold uppercase tracking-[0.16em] text-secondary-300">
               Featured program
             </p>
-            <h3 className="mt-2 text-2xl font-bold sm:text-3xl">Computer Systems Servicing (CSS) NC II</h3>
-            <p className="mt-2 text-primary-100">280 training hours · 35 days</p>
+            <h3 className="mt-2 text-2xl font-bold sm:text-3xl">{content.tesda.programTitle}</h3>
+            <p className="mt-2 text-primary-100">{content.tesda.duration}</p>
 
             <div className="mt-6 grid gap-3 sm:grid-cols-2">
-              {[
-                'Free training',
-                'Free assessment',
-                '₱160 daily training allowance',
-                'Up to ₱5,600 allowance for 35 days',
-              ].map((benefit) => (
-                <div key={benefit} className="flex items-start gap-2 rounded-2xl bg-white/5 p-3 text-sm text-primary-100">
+              {content.tesda.benefits.map((benefit, index) => (
+                <div key={index} className="flex items-start gap-2 rounded-2xl bg-white/5 p-3 text-sm text-primary-100">
                   <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-secondary-300" />
                   {benefit}
                 </div>
@@ -374,50 +356,48 @@ export default function LandingPage() {
                 <div>
                   <h4 className="font-semibold text-secondary-200">Qualifications</h4>
                   <ul className="mt-2 list-disc space-y-1.5 pl-5">
-                    <li>18 years old or above and a bona fide Naujeño</li>
-                    <li>Senior High School graduate, ALS passer, or college undergraduate (2nd year)</li>
-                    <li>Unemployed, not enrolled, and not in another training program</li>
+                    {content.tesda.qualifications.map((qualification, index) => (
+                      <li key={index}>{qualification}</li>
+                    ))}
                   </ul>
                 </div>
                 <div>
                   <h4 className="font-semibold text-secondary-200">Documents</h4>
                   <ul className="mt-2 list-disc space-y-1.5 pl-5">
-                    <li>Birth certificate (PSA/NSO/MCR)</li>
-                    <li>Marriage contract (for married women)</li>
-                    <li>High school card/Form 137 and certificate of good moral or honorable dismissal</li>
-                    <li>Barangay residency and indigency certificates</li>
-                    <li>2026 Community Tax Certificate (Cedula)</li>
+                    {content.tesda.documents.map((document, index) => (
+                      <li key={index}>{document}</li>
+                    ))}
                   </ul>
-                  <p className="mt-2">Bring the original documents and two photocopies of each.</p>
+                  <p className="mt-2">{content.tesda.documentNote}</p>
                 </div>
               </div>
             </details>
 
             <div className="mt-6 flex flex-wrap gap-3">
               <a
-                href={`mailto:${CONTACT.email}`}
+                href={`mailto:${content.contact.email}`}
                 className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-secondary-300 to-secondary-500 px-5 py-2.5 text-sm font-semibold text-gray-900 transition-transform hover:scale-[1.03]"
               >
                 <Mail className="h-4 w-4" /> Email for inquiries
               </a>
               <a
-                href="tel:+639957213219"
+                href={`tel:${content.tesda.contactPhone.replace(/[^\d+]/g, '')}`}
                 className="inline-flex items-center rounded-full border border-white/20 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white/10"
               >
-                Call 0995-721-3219
+                Call {content.tesda.contactPhone}
               </a>
             </div>
           </div>
 
           <a
-            href="/photos/tesda-techvoc-css-nc-ii.png"
+            href={content.tesda.flyerImage}
             target="_blank"
             rel="noopener noreferrer"
             className="glass-card group overflow-hidden rounded-3xl p-2 transition-colors hover:border-secondary-400/40 sm:p-3"
             aria-label="View the TESDA CSS NC II program flyer full size"
           >
             <img
-              src="/photos/tesda-techvoc-css-nc-ii.png"
+              src={content.tesda.flyerImage}
               alt="Colegio de Naujan TESDA and LGU-Naujan scholarship flyer for Computer Systems Servicing NC II"
               className="h-full min-h-[280px] w-full rounded-2xl bg-primary-950/40 object-contain transition-transform duration-300 group-hover:scale-[1.01]"
               loading="lazy"
@@ -429,38 +409,39 @@ export default function LandingPage() {
       {/* ===== Features ===== */}
       <section id="features" className="relative mx-auto max-w-7xl scroll-mt-24 px-4 py-20 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
-          <h2 className="text-3xl font-bold sm:text-4xl">Everything you need to enroll</h2>
-          <p className="mt-4 text-primary-100">
-            Built for students and school staff to make enrollment simple, transparent, and reliable.
-          </p>
+          <h2 className="text-3xl font-bold sm:text-4xl">{content.features.heading}</h2>
+          <p className="mt-4 text-primary-100">{content.features.description}</p>
         </div>
 
         <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {FEATURES.map((feature) => (
-            <div
-              key={feature.title}
-              className="glass-card group rounded-3xl p-6 transition-all duration-300 hover:-translate-y-2 hover:border-secondary-400/40 hover:shadow-2xl hover:shadow-secondary-500/10"
-            >
-              <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-secondary-400/15 text-secondary-300 transition-colors group-hover:bg-gradient-to-br group-hover:from-secondary-300 group-hover:to-secondary-500 group-hover:text-gray-900">
-                <feature.icon className="h-6 w-6" />
+          {content.features.items.map((feature, index) => {
+            const FeatureIcon = FEATURE_ICONS[feature.icon]
+            return (
+              <div
+                key={index}
+                className="glass-card group rounded-3xl p-6 transition-all duration-300 hover:-translate-y-2 hover:border-secondary-400/40 hover:shadow-2xl hover:shadow-secondary-500/10"
+              >
+                <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-secondary-400/15 text-secondary-300 transition-colors group-hover:bg-gradient-to-br group-hover:from-secondary-300 group-hover:to-secondary-500 group-hover:text-gray-900">
+                  <FeatureIcon className="h-6 w-6" />
+                </div>
+                <h3 className="text-lg font-semibold">{feature.title}</h3>
+                <p className="mt-2 text-sm text-primary-100">{feature.description}</p>
               </div>
-              <h3 className="text-lg font-semibold">{feature.title}</h3>
-              <p className="mt-2 text-sm text-primary-100">{feature.description}</p>
-            </div>
-          ))}
+            )
+          })}
         </div>
       </section>
 
       {/* ===== How it works ===== */}
       <section id="how-it-works" className="relative mx-auto max-w-7xl scroll-mt-24 px-4 pb-24 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
-          <h2 className="text-3xl font-bold sm:text-4xl">How it works</h2>
-          <p className="mt-4 text-primary-100">Get enrolled in three simple steps.</p>
+          <h2 className="text-3xl font-bold sm:text-4xl">{content.steps.heading}</h2>
+          <p className="mt-4 text-primary-100">{content.steps.description}</p>
         </div>
 
         <div className="mt-14 grid gap-6 md:grid-cols-3">
-          {STEPS.map((step, index) => (
-            <div key={step.title} className="glass-card rounded-3xl p-8">
+          {content.steps.items.map((step, index) => (
+            <div key={index} className="glass-card rounded-3xl p-8">
               <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-secondary-300 to-secondary-500 text-lg font-bold text-gray-900">
                 {index + 1}
               </div>
@@ -473,7 +454,7 @@ export default function LandingPage() {
         <div className="mt-16 flex flex-col items-center justify-center gap-4 overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-r from-primary-700/60 to-primary-800/40 p-8 text-center shadow-xl shadow-black/10 backdrop-blur-sm sm:flex-row sm:justify-between sm:text-left">
           <div className="flex items-center gap-3">
             <CheckCircle2 className="h-8 w-8 shrink-0 text-secondary-400" />
-            <p className="text-lg font-semibold">Ready to begin your enrollment?</p>
+            <p className="text-lg font-semibold">{content.steps.callToAction}</p>
           </div>
           <Link
             to={isLoggedIn ? dashboardPath : '/register'}
@@ -488,16 +469,16 @@ export default function LandingPage() {
       <section id="news" className="relative mx-auto max-w-7xl scroll-mt-24 px-4 pb-24 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
           <span className="glass-card mb-4 inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-medium text-primary-100 sm:text-sm">
-            <Newspaper className="h-3.5 w-3.5 text-secondary-300" /> News &amp; Updates
+            <Newspaper className="h-3.5 w-3.5 text-secondary-300" /> {content.newsSection.eyebrow}
           </span>
-          <h2 className="text-3xl font-bold sm:text-4xl">Latest from the campus</h2>
-          <p className="mt-4 text-primary-100">Highlights and announcements from Colegio de Naujan.</p>
+          <h2 className="text-3xl font-bold sm:text-4xl">{content.newsSection.heading}</h2>
+          <p className="mt-4 text-primary-100">{content.newsSection.description}</p>
         </div>
 
         <div className="mt-14 grid gap-6 md:grid-cols-2">
-          {NEWS.map((item) => (
+          {news.map((item) => (
             <a
-              key={item.title}
+              key={item.id}
               href={item.href}
               target="_blank"
               rel="noopener noreferrer"
@@ -521,16 +502,21 @@ export default function LandingPage() {
               </span>
             </a>
           ))}
+          {news.length === 0 && (
+            <p className="text-center text-sm text-primary-100 md:col-span-2">
+              No news posts are available right now.
+            </p>
+          )}
         </div>
 
         <div className="mt-8 text-center">
           <a
-            href={CONTACT.facebook}
+            href={content.contact.facebook}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/5 px-6 py-3 text-sm font-semibold text-white backdrop-blur-sm transition-colors hover:bg-white/15"
           >
-            <Facebook className="h-4 w-4" /> See more on Facebook
+            <Facebook className="h-4 w-4" /> {content.newsSection.facebookLabel}
           </a>
         </div>
       </section>
@@ -541,9 +527,9 @@ export default function LandingPage() {
           <span className="glass-card mb-4 inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-medium text-primary-100 sm:text-sm">
             <MapPin className="h-3.5 w-3.5 text-secondary-300" /> Get in touch
           </span>
-          <h2 className="text-3xl font-bold sm:text-4xl">Contact us</h2>
+          <h2 className="text-3xl font-bold sm:text-4xl">{content.contact.heading}</h2>
           <p className="mt-4 text-primary-100">
-            Have questions about enrollment? Reach out to the office of the registrar.
+            {content.contact.description}
           </p>
         </div>
 
@@ -556,8 +542,8 @@ export default function LandingPage() {
               </span>
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wide text-primary-200">Institution</p>
-                <p className="mt-0.5 font-semibold">Colegio de Naujan</p>
-                <p className="text-sm text-primary-100">Local college · Free quality tertiary education</p>
+                <p className="mt-0.5 font-semibold">{content.contact.institution}</p>
+                <p className="text-sm text-primary-100">{content.contact.tagline}</p>
               </div>
             </div>
 
@@ -567,12 +553,12 @@ export default function LandingPage() {
               </span>
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wide text-primary-200">Address</p>
-                <p className="mt-0.5 text-sm text-primary-100">{CONTACT.address}</p>
+                <p className="mt-0.5 text-sm text-primary-100">{content.contact.address}</p>
               </div>
             </div>
 
             <a
-              href={`mailto:${CONTACT.email}`}
+              href={`mailto:${content.contact.email}`}
               className="flex items-start gap-4 rounded-2xl transition-opacity hover:opacity-80"
             >
               <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-secondary-400/15 text-secondary-300">
@@ -580,12 +566,12 @@ export default function LandingPage() {
               </span>
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wide text-primary-200">Email</p>
-                <p className="mt-0.5 text-sm text-primary-100">{CONTACT.email}</p>
+                <p className="mt-0.5 text-sm text-primary-100">{content.contact.email}</p>
               </div>
             </a>
 
             <a
-              href={CONTACT.facebook}
+              href={content.contact.facebook}
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-start gap-4 rounded-2xl transition-opacity hover:opacity-80"
@@ -604,7 +590,7 @@ export default function LandingPage() {
           <div className="glass-card overflow-hidden rounded-3xl p-2 sm:p-3">
             <iframe
               title="Colegio de Naujan location"
-              src={`https://www.google.com/maps?q=${encodeURIComponent(CONTACT.mapsQuery)}&output=embed`}
+              src={`https://www.google.com/maps?q=${encodeURIComponent(content.contact.mapsQuery)}&output=embed`}
               className="h-full min-h-[300px] w-full rounded-2xl"
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"
@@ -619,24 +605,24 @@ export default function LandingPage() {
           <div className="flex items-center gap-3">
             <img
               src="/logo.jpg"
-              alt="Colegio de Naujan"
+              alt={content.contact.institution}
               className="h-9 w-9 rounded-full border-2 border-secondary-400 object-cover"
             />
             <div>
-              <p className="text-sm font-semibold">Colegio de Naujan</p>
-              <p className="text-xs text-primary-200">{CONTACT.address}</p>
+              <p className="text-sm font-semibold">{content.contact.institution}</p>
+              <p className="text-xs text-primary-200">{content.contact.address}</p>
             </div>
           </div>
 
           <div className="flex items-center gap-4">
             <a
-              href={`mailto:${CONTACT.email}`}
+              href={`mailto:${content.contact.email}`}
               className="inline-flex items-center gap-2 text-xs text-primary-200 transition-colors hover:text-white sm:text-sm"
             >
-              <Mail className="h-4 w-4" /> {CONTACT.email}
+              <Mail className="h-4 w-4" /> {content.contact.email}
             </a>
             <a
-              href={CONTACT.facebook}
+              href={content.contact.facebook}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Facebook"

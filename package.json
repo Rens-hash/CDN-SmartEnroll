@@ -9,7 +9,8 @@
     "build:check": "tsc && vite build",
     "preview": "vite preview",
     "type-check": "tsc --noEmit",
-    "lint": "eslint src --ext ts,tsx"
+    "lint": "eslint src --ext ts,tsx",
+    "test:landing-content": "node --test tests/landingPageValidation.test.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.39.0",

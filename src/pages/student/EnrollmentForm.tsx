@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import { useState, useEffect } from 'react'
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { StudentLayout } from '../../components/student/StudentLayout'
 import { Card } from '../../components/common/Card'
@@ -10,10 +10,8 @@ import { useEnrollment } from '../../hooks/useEnrollment'
 import { 
   createEnrollmentApplication, 
   updateEnrollmentApplication,
-  getCurrentEnrollmentApplication,
   isEnrollmentFormComplete,
 } from '../../services/enrollmentService'
-import { getActiveAcademicYear } from '../../services/academicService'
 import { assignStudentNumberForEnrollment } from '../../services/userService'
 import { StudentClassification } from '../../types'
 import { 

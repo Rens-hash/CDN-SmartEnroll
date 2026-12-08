@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { StudentLayout } from '../../components/student/StudentLayout'
 import { Card } from '../../components/common/Card'
@@ -6,7 +6,6 @@ import { Button } from '../../components/common/Button'
 import { Badge } from '../../components/common/Badge'
 import { Loading } from '../../components/common/Loading'
 import { Alert } from '../../components/common/Alert'
-import { useProfile } from '../../hooks/useProfile'
 import { useEnrollment } from '../../hooks/useEnrollment'
 import { getEnrollmentActionErrorMessage } from '../../utils/enrollmentErrorMessages'
 import {
@@ -14,7 +13,6 @@ import {
   getEnrolledSubjects,
   addEnrollmentSubject,
   removeEnrollmentSubject,
-  checkScheduleConflict,
   isSubjectAlreadyEnrolled,
   calculateTotalUnits,
   isSectionFull,
@@ -39,7 +37,6 @@ import { formatUnits } from '../../utils/format'
 
 export default function SubjectSelectionPage() {
   const navigate = useNavigate()
-  const { profile } = useProfile()
   const { currentApplication, refetch } = useEnrollment()
   const canEditSubjects =
     currentApplication?.status === 'in_progress' ||

@@ -1,7 +1,6 @@
 import React from 'react'
 import { Input } from '../../common/Input'
 import { EnrollmentFormData } from '../../../pages/student/EnrollmentForm'
-import { formatDate } from '../../../utils/format'
 
 interface Step1Props {
   formData: EnrollmentFormData

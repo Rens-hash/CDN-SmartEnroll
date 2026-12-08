@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { StudentLayout } from '../../components/student/StudentLayout'
 import { Card } from '../../components/common/Card'
@@ -26,7 +26,6 @@ import {
   Edit,
   Send,
   AlertCircle,
-  X,
   Printer,
 } from 'lucide-react'
 import { printStudentInformationForm } from '../../services/reportService'
@@ -42,6 +41,7 @@ import { getEnrollmentActionErrorMessage } from '../../utils/enrollmentErrorMess
 export default function EnrollmentReviewPage() {
   const navigate = useNavigate()
   const { profile } = useProfile()
+  const studentProfile = profile && 'date_of_birth' in profile ? profile : null
   const { currentApplication, refetch } = useEnrollment()
 
   const [enrolledSchedules, setEnrolledSchedules] = useState<ClassSchedule[]>([])
@@ -242,9 +242,9 @@ export default function EnrollmentReviewPage() {
               </label>
               <p className="text-gray-900">
                 {formatFullName(
-                  profile?.first_name,
-                  profile?.last_name,
-                  profile?.middle_name
+                  studentProfile?.first_name || '',
+                  studentProfile?.last_name || '',
+                  studentProfile?.middle_name
                 )}
               </p>
             </div>
@@ -253,33 +253,33 @@ export default function EnrollmentReviewPage() {
                 Student Number
               </label>
               <p className="text-gray-900">
-                {profile?.student_number || 'To be assigned'}
+                {studentProfile?.student_number || 'To be assigned'}
               </p>
             </div>
             <div>
               <label className="text-sm font-medium text-gray-700 mb-1">
                 Email Address
               </label>
-              <p className="text-gray-900">{profile?.email}</p>
+              <p className="text-gray-900">{studentProfile?.email || 'N/A'}</p>
             </div>
             <div>
               <label className="text-sm font-medium text-gray-700 mb-1">
                 Contact Number
               </label>
-              <p className="text-gray-900">{profile?.contact_number || 'N/A'}</p>
+              <p className="text-gray-900">{studentProfile?.contact_number || 'N/A'}</p>
             </div>
             <div>
               <label className="text-sm font-medium text-gray-700 mb-1">
                 Date of Birth
               </label>
               <p className="text-gray-900">
-                {profile?.date_of_birth ? formatDate(profile.date_of_birth) : 'N/A'}
+                {studentProfile?.date_of_birth ? formatDate(studentProfile.date_of_birth) : 'N/A'}
               </p>
             </div>
             <div>
               <label className="text-sm font-medium text-gray-700 mb-1">Gender</label>
               <p className="text-gray-900 capitalize">
-                {profile?.gender || 'N/A'}
+                {studentProfile?.gender || 'N/A'}
               </p>
             </div>
             <div className="md:col-span-2">
@@ -288,11 +288,11 @@ export default function EnrollmentReviewPage() {
               </label>
               <p className="text-gray-900">
                 {formatAddress(
-                  profile?.street_address,
-                  profile?.barangay,
-                  profile?.city,
-                  profile?.province,
-                  profile?.postal_code
+                  studentProfile?.street_address || studentProfile?.address,
+                  studentProfile?.barangay,
+                  studentProfile?.city,
+                  studentProfile?.province,
+                  studentProfile?.postal_code
                 )}
               </p>
             </div>

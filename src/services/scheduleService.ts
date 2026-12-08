@@ -1,5 +1,5 @@
 import { supabase } from '../lib/supabase'
-import { ClassSchedule, Subject, DayOfWeek } from '../types'
+import { ClassSchedule } from '../types'
 
 /**
  * Get available class schedules for a program, year level, and semester

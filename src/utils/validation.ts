@@ -109,18 +109,6 @@ export const isValidFileSize = (fileSize: number, maxSizeMB: number): boolean =>
   return fileSizeMB <= maxSizeMB
 }
 
-/**
- * Format file size for display
- */
-export const formatFileSize = (bytes: number): string => {
-  if (bytes === 0) return '0 Bytes'
-
-  const k = 1024
-  const sizes = ['Bytes', 'KB', 'MB', 'GB']
-  const i = Math.floor(Math.log(bytes) / Math.log(k))
-
-  return Math.round((bytes / Math.pow(k, i)) * 100) / 100 + ' ' + sizes[i]
-}
 
 /**
  * Validate reference number format

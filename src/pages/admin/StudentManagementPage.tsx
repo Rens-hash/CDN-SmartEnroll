@@ -1,5 +1,4 @@
-import React, { useState, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useState, useEffect } from 'react'
 import { AdminLayout } from '../../components/admin/AdminLayout'
 import { Card } from '../../components/common/Card'
 import { Button } from '../../components/common/Button'
@@ -21,14 +20,10 @@ import {
   Search,
   UserPlus,
   Edit,
-  Trash2,
   Eye,
   CheckCircle,
   XCircle,
   Hash,
-  Mail,
-  Phone,
-  Calendar,
   X,
   Save,
   Printer,
@@ -37,7 +32,6 @@ import { formatFullName, formatDate } from '../../utils/format'
 import { printStudentInformationForm } from '../../services/reportService'
 
 export default function StudentManagementPage() {
-  const navigate = useNavigate()
 
   const [students, setStudents] = useState<any[]>([])
   const [loading, setLoading] = useState(true)

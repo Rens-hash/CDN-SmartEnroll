@@ -1,6 +1,6 @@
 import React from 'react'
 
-type BadgeVariant = 'success' | 'warning' | 'danger' | 'info' | 'gray'
+type BadgeVariant = 'success' | 'warning' | 'danger' | 'info' | 'gray' | 'secondary'
 
 interface BadgeProps {
   children: React.ReactNode
@@ -15,6 +15,7 @@ export const Badge: React.FC<BadgeProps> = ({ children, variant = 'gray', classN
     danger: 'badge-danger',
     info: 'badge-info',
     gray: 'badge-gray',
+    secondary: 'badge-secondary',
   }
 
   return (

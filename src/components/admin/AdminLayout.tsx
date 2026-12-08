@@ -17,6 +17,7 @@ import {
   X,
   Moon,
   Sun,
+  Newspaper,
 } from 'lucide-react'
 
 interface AdminLayoutProps {
@@ -52,6 +53,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
           { name: 'Schedules', href: '/admin/schedules', icon: Calendar },
           { name: 'Requirements', href: '/admin/requirements', icon: ClipboardList },
           { name: 'Enrollment Period', href: '/admin/enrollment-period', icon: Settings },
+          { name: 'Landing Page', href: '/admin/landing-page', icon: Newspaper },
         ]
       : []),
     { name: 'Reports', href: '/admin/reports', icon: BarChart3 },

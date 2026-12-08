@@ -76,12 +76,25 @@ Add to your deployment script or `.env` file
 Navigate to Supabase SQL Editor and run scripts in order:
 
 ```bash
-# 1. Initial Schema
+# Run all migrations in order for a new project (001 through 009).
+# On an existing project, run only migrations that have not yet been applied.
 database/migrations/001_initial_schema.sql
-
-# 2. Row Level Security
 database/migrations/002_row_level_security.sql
+database/migrations/003_student_registration_access.sql
+database/migrations/004_create_student_user_on_signup.sql
+database/migrations/005_storage_and_user_role_access.sql
+database/migrations/006_auto_student_number_on_enrollment.sql
+database/migrations/007_google_student_registration.sql
+database/migrations/008_notification_workflows.sql
+database/migrations/009_landing_page_content.sql
 ```
+
+The landing page reads `landing_page_content` and `landing_page_news`. A 404 for
+requests to either table usually means migration 009 has not been applied to the
+Supabase project configured in the deployed app. Apply
+`database/migrations/009_landing_page_content.sql` in that project's SQL Editor. If
+the migration succeeded but the API still reports the tables as missing, run
+`NOTIFY pgrst, 'reload schema';` in the SQL Editor and reload the app.
 
 ### 2. Seed Base Data
 

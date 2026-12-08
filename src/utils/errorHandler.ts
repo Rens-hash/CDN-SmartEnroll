@@ -111,7 +111,7 @@ export const parseSupabaseError = (error: any): AppError => {
  * Log error for debugging
  */
 export const logError = (error: any, context?: string) => {
-  if (process.env.NODE_ENV === 'development') {
+  if (import.meta.env.DEV) {
     console.error(`[Error${context ? ` - ${context}` : ''}]:`, error)
   }
   // In production, you might want to send this to an error tracking service

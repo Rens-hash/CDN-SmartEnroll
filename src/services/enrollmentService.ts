@@ -175,8 +175,8 @@ export const getStudentDocuments = async (enrollmentApplicationId: string) => {
  */
 export const getRequiredDocuments = async (
   studentClassification: string,
-  programId?: string,
-  yearLevelId?: string
+  _programId?: string,
+  _yearLevelId?: string
 ) => {
   // Build the query to get requirement definitions
   let query = supabase

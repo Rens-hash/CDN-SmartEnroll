@@ -2,7 +2,7 @@
 
 ## Overview
 
-The SMART ENROLL database consists of 26 tables organized into logical groups for managing users, academic structure, enrollment, requirements, and system operations.
+The SMART ENROLL database consists of 28 tables organized into logical groups for managing users, academic structure, enrollment, requirements, public landing-page content, and system operations.
 
 ## Table Groups
 
@@ -45,6 +45,10 @@ The SMART ENROLL database consists of 26 tables organized into logical groups fo
 - `notifications` - User notifications
 - `audit_logs` - System activity tracking
 - `enrollment_status_history` - Application status changes
+
+### 8. Public Site Content (2 tables)
+- `landing_page_content` - Editable text and feature content for the public landing page
+- `landing_page_news` - Published and draft news posts displayed on the landing page
 
 ## Detailed Table Descriptions
 

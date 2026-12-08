@@ -128,8 +128,8 @@ export const getStudentDocumentsForApplication = async (
  */
 export const getRequiredDocumentsForStudent = async (
   studentClassification: string,
-  programId?: string,
-  yearLevelId?: string
+  _programId?: string,
+  _yearLevelId?: string
 ) => {
   let query = supabase
     .from('requirement_definitions')

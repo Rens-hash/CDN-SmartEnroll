@@ -20,7 +20,7 @@ export const EnrollmentProgressTracker: React.FC<EnrollmentProgressTrackerProps>
   hasSelectedSubjects,
 }) => {
   const getSteps = (): ProgressStep[] => {
-    const baseSteps = [
+    const baseSteps: ProgressStep[] = [
       { id: 1, title: 'Account Registration', status: 'completed' as const },
       { id: 2, title: 'Student Information', status: 'pending' as const },
       { id: 3, title: 'Academic Information', status: 'pending' as const },

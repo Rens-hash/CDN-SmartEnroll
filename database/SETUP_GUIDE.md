@@ -130,6 +130,22 @@ This creates all tables, relationships, indexes, triggers, and functions.
 5. Students can then choose **Continue with Google** on the registration page and
    complete the remaining required profile fields after returning to the app.
 
+### 3.8. Add Notification Workflows
+
+1. Copy and run `database/migrations/008_notification_workflows.sql` in the SQL Editor.
+2. This adds the database notification workflows used by enrollment status changes.
+
+### 3.9. Add Admin-Managed Landing Page Content
+
+1. Copy and run `database/migrations/009_landing_page_content.sql` in the SQL Editor.
+2. This creates `landing_page_content` and `landing_page_news`, adds their public-read
+   and admin-write policies, and inserts the initial homepage content.
+3. If the app already displays a 404 for either table, run this migration against the
+   same Supabase project configured by `VITE_SUPABASE_URL`. Do not rerun earlier
+   migrations on an existing project.
+4. If the migration succeeds but the API still reports that a table is not found,
+   run `NOTIFY pgrst, 'reload schema';` in the SQL Editor, then reload the app.
+
 ## Step 4: Configure Email OTP Confirmation
 
 In the Supabase Dashboard:

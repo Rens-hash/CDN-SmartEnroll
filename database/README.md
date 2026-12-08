@@ -13,7 +13,9 @@ database/
 │   ├── 004_create_student_user_on_signup.sql # Creates student roles during Auth signup
 │   ├── 005_storage_and_user_role_access.sql # Configures private document storage
 │   ├── 006_auto_student_number_on_enrollment.sql # Assigns unique IDs to new students
-│   └── 007_google_student_registration.sql # Creates student roles for Google OAuth users
+│   ├── 007_google_student_registration.sql # Creates student roles for Google OAuth users
+│   ├── 008_notification_workflows.sql # Adds in-app notification workflows
+│   └── 009_landing_page_content.sql # Enables admin-managed homepage content and news
 ├── seeds/
 │   ├── 001_base_data.sql           # Base data (semesters, programs, etc.)
 │   └── 002_admin_user.sql          # Local admin and registrar accounts
@@ -46,7 +48,7 @@ Do not use these passwords on a shared or production project.
 ### Hosted Supabase
 
 1. **Read** [`SETUP_GUIDE.md`](./SETUP_GUIDE.md) for complete setup instructions
-2. **Run** migrations in order (001 through 007)
+2. **Run** migrations in order (001 through 009)
 3. **Seed** base data (001_base_data.sql)
 4. **Create** admin and registrar Auth users with secure, unique passwords
 
@@ -59,7 +61,7 @@ Do not use these passwords on a shared or production project.
 
 ## Schema Overview
 
-The database consists of **26 tables** organized into 7 logical groups:
+The database consists of **28 tables** organized into 8 logical groups:
 
 ### 1. User Management
 - users, student_profiles, admin_profiles
@@ -81,6 +83,9 @@ The database consists of **26 tables** organized into 7 logical groups:
 
 ### 7. System
 - notifications, audit_logs, enrollment_status_history
+
+### 8. Public Site Content
+- landing_page_content, landing_page_news
 
 ## Key Features
 
@@ -131,6 +136,12 @@ database/migrations/006_auto_student_number_on_enrollment.sql
 
 # 7. Create student role records for Google OAuth signup
 database/migrations/007_google_student_registration.sql
+
+# 8. Add automated notification workflows
+database/migrations/008_notification_workflows.sql
+
+# 9. Add admin-managed public landing content and news
+database/migrations/009_landing_page_content.sql
 ```
 
 ### Google student registration

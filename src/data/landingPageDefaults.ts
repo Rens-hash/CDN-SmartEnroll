@@ -1,0 +1,147 @@
+import type { LandingNewsItem, LandingPageContent } from '../types/landingPage'
+
+export const DEFAULT_LANDING_PAGE_CONTENT: LandingPageContent = {
+  hero: {
+    announcement: 'Enrollment is now open for the new school year',
+    titlePrefix: 'Enroll at Colegio de Naujan the',
+    titleHighlight: 'smart way',
+    description:
+      'SMART ENROLL is the official online enrollment portal — a fast, secure, and paperless way for students to register, choose subjects, and complete requirements from any device.',
+    streetViewEmbedUrl:
+      'https://www.google.com/maps/embed?pb=!4v1796700000000!6m8!1m7!1sKKHxF0qc3pdvFeuuPP4FaA!2m2!1d13.3066964!2d121.2920006!3f139.58!4f-5.45!5f0.7820865974627469',
+    stats: [
+      { value: '100%', label: 'Paperless' },
+      { value: '24/7', label: 'Available online' },
+      { value: '3', label: 'Easy steps' },
+    ],
+  },
+  lpt: {
+    eyebrow: 'Colegio de Naujan achievement',
+    percentage: '100%',
+    heading: 'LPT passing rate',
+    description:
+      'Celebrating the success of Colegio de Naujan’s Licensure Examination for Professional Teachers (LPT) passers.',
+  },
+  tesda: {
+    eyebrow: 'TESDA & LGU-Naujan scholarship',
+    heading: 'Train for a career in computer servicing',
+    description:
+      'Explore the Computer Systems Servicing NC II TechVoc program offered through Colegio de Naujan.',
+    programTitle: 'Computer Systems Servicing (CSS) NC II',
+    duration: '280 training hours · 35 days',
+    benefits: [
+      'Free training',
+      'Free assessment',
+      '₱160 daily training allowance',
+      'Up to ₱5,600 allowance for 35 days',
+    ],
+    qualifications: [
+      '18 years old or above and a bona fide Naujeño',
+      'Senior High School graduate, ALS passer, or college undergraduate (2nd year)',
+      'Unemployed, not enrolled, and not in another training program',
+    ],
+    documents: [
+      'Birth certificate (PSA/NSO/MCR)',
+      'Marriage contract (for married women)',
+      'High school card/Form 137 and certificate of good moral or honorable dismissal',
+      'Barangay residency and indigency certificates',
+      '2026 Community Tax Certificate (Cedula)',
+    ],
+    documentNote: 'Bring the original documents and two photocopies of each.',
+    flyerImage: '/photos/tesda-techvoc-css-nc-ii.png',
+    contactPhone: '0995-721-3219',
+  },
+  features: {
+    heading: 'Everything you need to enroll',
+    description:
+      'Built for students and school staff to make enrollment simple, transparent, and reliable.',
+    items: [
+      {
+        icon: 'clipboard',
+        title: 'Online Enrollment',
+        description:
+          'Complete your enrollment in a guided step-by-step process — anytime, anywhere.',
+      },
+      {
+        icon: 'book',
+        title: 'Subject Selection',
+        description:
+          'Browse available subjects and sections, then build your ideal class schedule.',
+      },
+      {
+        icon: 'shield',
+        title: 'Secure & Verified',
+        description:
+          'Your records are protected with role-based access and verified submissions.',
+      },
+      {
+        icon: 'graduation',
+        title: 'Track Your Progress',
+        description:
+          'Monitor requirements, status, and confirmation in one student dashboard.',
+      },
+    ],
+  },
+  steps: {
+    heading: 'How it works',
+    description: 'Get enrolled in three simple steps.',
+    items: [
+      {
+        title: 'Create an account',
+        description: 'Register as a student with your email address.',
+      },
+      {
+        title: 'Fill out the form',
+        description: 'Submit your personal, academic, and guardian details.',
+      },
+      {
+        title: 'Get enrolled',
+        description:
+          'Upload requirements and wait for confirmation from the registrar.',
+      },
+    ],
+    callToAction: 'Ready to begin your enrollment?',
+  },
+  newsSection: {
+    eyebrow: 'News & Updates',
+    heading: 'Latest from the campus',
+    description: 'Highlights and announcements from Colegio de Naujan.',
+    facebookLabel: 'See more on Facebook',
+  },
+  contact: {
+    institution: 'Colegio de Naujan',
+    tagline: 'Local college · Free quality tertiary education',
+    heading: 'Contact us',
+    description:
+      'Have questions about enrollment? Reach out to the office of the registrar.',
+    address: 'Santiago, Naujan, Oriental Mindoro 5204, Philippines',
+    email: 'colegiodenaujan@gmail.com',
+    facebook: 'https://www.facebook.com/people/Colegio-De-Naujan/61574804835893/',
+    mapsQuery: 'Santiago, Naujan, Oriental Mindoro 5204',
+  },
+}
+
+export const DEFAULT_LANDING_NEWS: LandingNewsItem[] = [
+  {
+    id: 'seed-commencement',
+    tag: 'Milestone',
+    date: 'April 29, 2026',
+    title: 'Pioneer batch holds first-ever commencement exercises',
+    description:
+      'CHED MIMAROPA joined the pioneer graduation of Colegio de Naujan — a milestone in the municipality’s effort to expand access to free, quality tertiary education.',
+    href: 'https://mimaropa.ched.gov.ph/',
+    isPublished: true,
+    sortOrder: 0,
+  },
+  {
+    id: 'seed-quiz-bee',
+    tag: 'Achievement',
+    date: 'October 21, 2026',
+    title: 'Student places 2nd in Local Governance Quiz Bee',
+    description:
+      'Colegio de Naujan student Katrina T. Rufino placed second in the Local Governance Quiz Bee held during Local Government Code Month in Calapan City.',
+    href: 'https://ormindoro.gov.ph/2026/10/23/mga-mag-aaral-ng-limang-paaralan-sa-ormin-nagtagisan-sa-local-governance-quiz-bee/',
+    isPublished: true,
+    sortOrder: 1,
+  },
+]
