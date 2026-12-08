@@ -98,6 +98,7 @@ export default function EnrollmentForm() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [applicationId, setApplicationId] = useState<string | null>(null)
+  const [studentIdSaved, setStudentIdSaved] = useState(false)
   
   const [formData, setFormData] = useState<EnrollmentFormData>({
     firstName: '',
@@ -268,6 +269,7 @@ export default function EnrollmentForm() {
           formData.studentNumber.trim()
         )
         setFormData((previous) => ({ ...previous, studentNumber }))
+        setStudentIdSaved(true)
       } catch (saveError) {
         console.error('Error saving student ID:', saveError)
         setError(
@@ -419,7 +421,19 @@ export default function EnrollmentForm() {
   const renderStep = () => {
     switch (currentStep) {
       case 1:
-        return <Step1StudentInfo formData={formData} updateFormData={updateFormData} />
+        return (
+          <Step1StudentInfo
+            formData={formData}
+            updateFormData={updateFormData}
+            canEnterExistingStudentId={Boolean(
+              profile &&
+                'student_number' in profile &&
+                ['old', 'returning'].includes(profile.student_classification || '') &&
+                !profile.student_number &&
+                !studentIdSaved
+            )}
+          />
+        )
       case 2:
         return <Step2AcademicInfo formData={formData} updateFormData={updateFormData} />
       case 3:

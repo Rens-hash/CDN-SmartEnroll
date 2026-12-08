@@ -6,13 +6,14 @@ import { formatStudentClassification } from '../../../utils/format'
 interface Step1Props {
   formData: EnrollmentFormData
   updateFormData: (updates: Partial<EnrollmentFormData>) => void
+  canEnterExistingStudentId: boolean
 }
 
-export const Step1StudentInfo: React.FC<Step1Props> = ({ formData, updateFormData }) => {
-  const canEnterExistingStudentId =
-    ['old', 'returning'].includes(formData.studentClassification) &&
-    !formData.studentNumber
-
+export const Step1StudentInfo: React.FC<Step1Props> = ({
+  formData,
+  updateFormData,
+  canEnterExistingStudentId,
+}) => {
   return (
     <div>
       <h3 className="text-xl font-semibold text-gray-900 mb-6">Student Information</h3>
@@ -29,7 +30,7 @@ export const Step1StudentInfo: React.FC<Step1Props> = ({ formData, updateFormDat
         <Input
           label="Student ID"
           value={formData.studentNumber || ''}
-          onChange={(event) => updateFormData({ studentNumber: event.target.value.trim() })}
+          onChange={(event) => updateFormData({ studentNumber: event.target.value })}
           placeholder={
             canEnterExistingStudentId
               ? 'Enter your existing student ID'
