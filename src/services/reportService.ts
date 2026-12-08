@@ -447,6 +447,12 @@ export const printStudentInformationForm = (
     student.middle_name,
     student.last_name,
   ].filter(Boolean).join(' ')
+  const presentAddress = [
+    student.address,
+    student.city,
+    student.province,
+    student.postal_code,
+  ].filter(Boolean).join(', ')
   const academicYear = enrollment?.academic_year
     ? `${enrollment.academic_year.year_start ?? ''}-${enrollment.academic_year.year_end ?? ''}`
     : ''
@@ -454,6 +460,8 @@ export const printStudentInformationForm = (
     enrollment?.program?.name,
     enrollment?.program?.code ? `(${enrollment.program.code})` : '',
   ].filter(Boolean).join(' ')
+  const email = student.email || student.users?.email
+  const phone = student.contact_number
   const brandHeaderUrl = new URL('/registration-form-header.jpg', window.location.origin).href
   const schoolLogoUrl = new URL('/logo.jpg', window.location.origin).href
 
@@ -494,6 +502,8 @@ export const printStudentInformationForm = (
     const text = value === null || value === undefined ? '' : String(value).trim()
     return `<div class="line-field ${size}"><span class="field-label">${label}</span><span class="field-value">${text ? escapePrintValue(text) : '&nbsp;'}</span></div>`
   }
+  const membershipStatus = (value: boolean | null | undefined) =>
+    value === null || value === undefined ? '' : value ? 'Yes' : 'No'
 
   const registrationCopy = (copyLabel: string) => `
     <section class="registration-copy">
@@ -526,10 +536,56 @@ export const printStudentInformationForm = (
       <div class="copy-label">(${escapePrintValue(copyLabel)})</div>
     </section>
   `
+  const informationCopy = (copyLabel: string) => `
+    <section class="information-copy">
+      <div class="reference-row"><span>Reference No.</span><span class="reference-value">${escapePrintValue(enrollment?.reference_number || '')}</span></div>
+      <div class="information-brand-row">
+        <img class="brand-banner" src="${escapePrintValue(brandHeaderUrl)}" alt="Colegio de Naujan and municipal logos">
+        <div class="form-code">CDN Form Reg. 001</div>
+      </div>
+      <div class="information-title">
+        <img class="school-seal" src="${escapePrintValue(schoolLogoUrl)}" alt="Colegio de Naujan seal">
+        <h2>STUDENT INFORMATION FORM</h2>
+      </div>
+      <div class="information-fields">
+        <div class="data-row">${lineField('NAME:', fullName, 'grow')} ${lineField('STUDENT NO.:', student.student_number, 'id-field')}</div>
+        <div class="data-row">${lineField('COURSE:', program, 'grow')} ${lineField('MAJOR:', enrollment?.major, 'grow')} ${lineField('SEX:', student.gender, 'sex-field')}</div>
+        <div class="data-row">${lineField('YEAR LEVEL:', enrollment?.year_level?.name, 'grow')} ${lineField('SEMESTER:', enrollment?.semester?.name, 'grow')} ${lineField('ACADEMIC YEAR:', academicYear, 'grow')}</div>
+        <div class="data-row">${lineField('CLASSIFICATION:', enrollment?.student_classification ? formatStudentClassification(enrollment.student_classification) : '', 'grow')} ${lineField('ACADEMIC STANDING:', enrollment?.academic_standing, 'grow')}</div>
+        <div class="data-row single">${lineField('PRESENT ADDRESS:', presentAddress, 'grow')}</div>
+        <div class="data-row single">${lineField('PERMANENT ADDRESS:', enrollment?.permanent_address, 'grow')}</div>
+        <div class="data-row">${lineField('NATIONALITY:', student.nationality, 'grow')} ${lineField('RELIGION:', enrollment?.religion, 'grow')} ${lineField('CIVIL STATUS:', student.civil_status, 'grow')} ${lineField('MOBILE NO.:', phone, 'grow')}</div>
+        <div class="data-row">${lineField('EMAIL:', email, 'grow')} ${lineField('DATE OF BIRTH:', student.date_of_birth ? formatDate(student.date_of_birth) : '', 'grow')} ${lineField('PLACE OF BIRTH:', enrollment?.place_of_birth, 'grow')}</div>
+        <div class="data-row single">${lineField('PARENTS:', enrollment?.parents, 'grow')}</div>
+        <div class="data-row">${lineField('GUARDIAN:', enrollment?.parent_guardian_name, 'grow')} ${lineField('RELATIONSHIP:', enrollment?.parent_guardian_relationship, 'grow')} ${lineField('MOBILE NO.:', enrollment?.parent_guardian_contact, 'grow')}</div>
+        <div class="data-row single">${lineField('GUARDIAN ADDRESS:', enrollment?.parent_guardian_address, 'grow')}</div>
+        <div class="data-row">${lineField('INDIGENOUS GROUP MEMBER:', membershipStatus(enrollment?.is_indigenous), 'grow')} ${lineField('IF YES, SPECIFY GROUP:', enrollment?.indigenous_group, 'grow')}</div>
+        <div class="data-row">${lineField('4Ps MEMBER:', membershipStatus(enrollment?.is_4ps_member), 'grow')} ${lineField('INCLUSIVE YEARS:', enrollment?.four_ps_inclusive_years, 'grow')}</div>
+        <div class="data-row">${lineField('ELEMENTARY - PRIMARY:', enrollment?.elementary_primary_school, 'grow')} ${lineField('YEARS:', enrollment?.elementary_primary_inclusive_years, 'years-field')}</div>
+        <div class="data-row">${lineField('ELEMENTARY - INTERMEDIATE:', enrollment?.elementary_intermediate_school, 'grow')} ${lineField('YEARS:', enrollment?.elementary_intermediate_inclusive_years, 'years-field')}</div>
+        <div class="data-row single">${lineField('ELEMENTARY ADDRESS:', enrollment?.elementary_intermediate_address, 'grow')}</div>
+        <div class="data-row">${lineField('JUNIOR HIGH SCHOOL:', enrollment?.junior_high_school, 'grow')} ${lineField('YEARS:', enrollment?.junior_high_inclusive_years, 'years-field')}</div>
+        <div class="data-row single">${lineField('JUNIOR HIGH ADDRESS:', enrollment?.junior_high_address, 'grow')}</div>
+        <div class="data-row">${lineField('SENIOR HIGH SCHOOL:', enrollment?.senior_high_school, 'grow')} ${lineField('YEARS:', enrollment?.senior_high_inclusive_years, 'years-field')}</div>
+        <div class="data-row single">${lineField('SENIOR HIGH ADDRESS:', enrollment?.senior_high_address, 'grow')}</div>
+        <div class="data-row">${lineField('COLLEGE LAST ATTENDED:', enrollment?.college_last_attended, 'grow')} ${lineField('PREVIOUS SCHOOL:', enrollment?.previous_school_name || enrollment?.previous_school, 'grow')}</div>
+        <div class="data-row">${lineField('LAST YEAR LEVEL:', enrollment?.last_year_level, 'grow')} ${lineField('PREVIOUS ACADEMIC YEAR:', enrollment?.previous_academic_year, 'grow')}</div>
+        <div class="data-row single">${lineField('REMARKS / HONOR:', enrollment?.remarks_honor, 'grow')}</div>
+      </div>
+      <h3 class="pledge-title">STUDENT'S PLEDGE</h3>
+      <p class="pledge-text">In consideration of my admission to Colegio de Naujan, I pledge to comply with the rules and regulations of the institution. I certify that the information and documents I submitted are authentic and consent to lawful processing of my personal information for enrollment purposes.</p>
+      <div class="information-signature"><span class="signature-line"></span><span>(Student's Signature)</span></div>
+      <div class="information-copy-label">(${escapePrintValue(copyLabel)})</div>
+    </section>
+  `
   const reportHtml = `
-    <main class="a4-sheet">
+    <main class="a4-sheet registration-sheet">
       ${registrationCopy("Student's Copy")}
       ${registrationCopy('Guidance Office Copy')}
+    </main>
+    <main class="a4-sheet information-sheet">
+      ${informationCopy("Student's Copy")}
+      ${informationCopy('Guidance Office Copy')}
     </main>
   `
 
@@ -539,7 +595,8 @@ export const printStudentInformationForm = (
     html, body { margin: 0; padding: 0; color: #111; font-family: Arial, Helvetica, sans-serif; }
     body { font-size: 8pt; }
     .a4-sheet { width: 7.66in; height: 11.29in; display: flex; flex-direction: column; }
-    .registration-copy { position: relative; flex: 0 0 5.645in; height: 5.645in; overflow: hidden; }
+    .a4-sheet:not(:last-of-type) { page-break-after: always; break-after: page; }
+    .registration-copy, .information-copy { position: relative; flex: 0 0 5.645in; height: 5.645in; overflow: hidden; }
     .reference-row { display: flex; align-items: baseline; gap: 0.08in; height: 0.18in; font-size: 7.5pt; }
     .reference-value { flex: 1; min-height: 0.2in; border-bottom: 1px solid #111; }
     .brand-row { position: relative; display: flex; align-items: center; justify-content: center; height: 0.82in; }
@@ -575,9 +632,28 @@ export const printStudentInformationForm = (
     .approval-block .signature-line { width: 95%; height: 0.22in; }
     .copy-label { position: absolute; bottom: 0.02in; right: 0.1in; font-size: 7pt; }
     .signature-line { display: block; border-bottom: 1px solid #111; }
+    .information-brand-row { position: relative; display: flex; align-items: center; justify-content: center; height: 0.57in; }
+    .information-brand-row .brand-banner { width: 3.3in; height: 0.57in; }
+    .information-brand-row .form-code { top: 0; left: 0; font-size: 6pt; }
+    .information-title { position: relative; display: flex; align-items: center; justify-content: center; height: 0.19in; margin: 0.01in 0 0.02in; }
+    .information-title h2 { margin: 0; font-size: 8pt; text-align: center; }
+    .information-title .school-seal { width: 0.16in; height: 0.16in; }
+    .information-fields { font-size: 6pt; }
+    .information-copy .data-row { min-height: 0.12in; margin: 0.009in 0; gap: 0.07in; }
+    .information-copy .field-value { min-height: 0.12in; }
+    .information-copy .line-field { gap: 0.025in; }
+    .information-copy .line-field.years-field { flex: 0.45; }
+    .pledge-title { margin: 0.06in 0 0.02in; font-size: 7pt; text-align: center; }
+    .pledge-text { margin: 0; font-size: 5.8pt; line-height: 1.15; text-align: justify; }
+    .information-signature { display: flex; flex-direction: column; align-items: center; width: 2in; margin: 0.1in auto 0; font-size: 6pt; }
+    .information-signature .signature-line { width: 100%; height: 0.16in; }
+    .information-copy-label { position: absolute; right: 0.1in; bottom: 0.02in; font-size: 7pt; }
     @media screen {
       body { background: #e5e7eb; padding: 12px 0; }
-      .a4-sheet { width: 8.27in; height: 11.69in; padding: 0.2in 0.3in; margin: 0 auto; background: white; box-shadow: 0 2px 8px #0002; }
+      .a4-sheet { width: 8.27in; height: 11.69in; padding: 0.2in 0.3in; margin: 0 auto 12px; background: white; box-shadow: 0 2px 8px #0002; }
+    }
+    @media print {
+      .a4-sheet:not(:last-of-type) { page-break-after: always; break-after: page; }
     }
   `
 
