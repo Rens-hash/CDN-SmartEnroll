@@ -22,6 +22,95 @@ export const Step4EducationalBackground: React.FC<Step4Props> = ({ formData, upd
       </p>
       
       <div className="space-y-4">
+        <div className="space-y-6">
+          <div>
+            <h4 className="font-medium text-gray-900 mb-2">School History</h4>
+            <p className="text-sm text-gray-600 mb-4">
+              For each school you provide, enter its name, address, and inclusive years.
+              Leave all three fields blank if the school is not applicable.
+            </p>
+          </div>
+
+          <div className="rounded-lg border border-gray-200 p-4">
+            <h5 className="font-medium text-gray-900 mb-3">Elementary School - Intermediate</h5>
+            <div className="grid gap-4 md:grid-cols-2">
+              <Input
+                label="School Name"
+                value={formData.elementaryIntermediateSchool || ''}
+                onChange={(event) =>
+                  updateFormData({ elementaryIntermediateSchool: event.target.value })
+                }
+              />
+              <Input
+                label="Inclusive Years"
+                value={formData.elementaryIntermediateInclusiveYears || ''}
+                onChange={(event) =>
+                  updateFormData({ elementaryIntermediateInclusiveYears: event.target.value })
+                }
+                placeholder="e.g., 2016-2020"
+              />
+              <Input
+                label="School Address"
+                value={formData.elementaryIntermediateAddress || ''}
+                onChange={(event) =>
+                  updateFormData({ elementaryIntermediateAddress: event.target.value })
+                }
+                className="md:col-span-2"
+              />
+            </div>
+          </div>
+
+          <div className="rounded-lg border border-gray-200 p-4">
+            <h5 className="font-medium text-gray-900 mb-3">Junior High School</h5>
+            <div className="grid gap-4 md:grid-cols-2">
+              <Input
+                label="School Name"
+                value={formData.juniorHighSchool || ''}
+                onChange={(event) => updateFormData({ juniorHighSchool: event.target.value })}
+              />
+              <Input
+                label="Inclusive Years"
+                value={formData.juniorHighInclusiveYears || ''}
+                onChange={(event) =>
+                  updateFormData({ juniorHighInclusiveYears: event.target.value })
+                }
+                placeholder="e.g., 2020-2024"
+              />
+              <Input
+                label="School Address"
+                value={formData.juniorHighAddress || ''}
+                onChange={(event) => updateFormData({ juniorHighAddress: event.target.value })}
+                className="md:col-span-2"
+              />
+            </div>
+          </div>
+
+          <div className="rounded-lg border border-gray-200 p-4">
+            <h5 className="font-medium text-gray-900 mb-3">Senior High School</h5>
+            <div className="grid gap-4 md:grid-cols-2">
+              <Input
+                label="School Name"
+                value={formData.seniorHighSchool || ''}
+                onChange={(event) => updateFormData({ seniorHighSchool: event.target.value })}
+              />
+              <Input
+                label="Inclusive Years"
+                value={formData.seniorHighInclusiveYears || ''}
+                onChange={(event) =>
+                  updateFormData({ seniorHighInclusiveYears: event.target.value })
+                }
+                placeholder="e.g., 2024-2026"
+              />
+              <Input
+                label="School Address"
+                value={formData.seniorHighAddress || ''}
+                onChange={(event) => updateFormData({ seniorHighAddress: event.target.value })}
+                className="md:col-span-2"
+              />
+            </div>
+          </div>
+        </div>
+
         <Input
           label="Previous School Name"
           value={formData.previousSchoolName || ''}

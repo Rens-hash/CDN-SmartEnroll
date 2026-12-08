@@ -39,6 +39,15 @@ type NewEnrollmentApplication = Omit<
       | 'previous_school_address'
       | 'last_year_level'
       | 'previous_academic_year'
+      | 'elementary_intermediate_school'
+      | 'elementary_intermediate_address'
+      | 'elementary_intermediate_inclusive_years'
+      | 'junior_high_school'
+      | 'junior_high_address'
+      | 'junior_high_inclusive_years'
+      | 'senior_high_school'
+      | 'senior_high_address'
+      | 'senior_high_inclusive_years'
     >
   >
 

@@ -240,6 +240,15 @@ export interface EnrollmentApplication {
   previous_school_address?: string
   last_year_level?: string
   previous_academic_year?: string
+  elementary_intermediate_school?: string | null
+  elementary_intermediate_address?: string | null
+  elementary_intermediate_inclusive_years?: string | null
+  junior_high_school?: string | null
+  junior_high_address?: string | null
+  junior_high_inclusive_years?: string | null
+  senior_high_school?: string | null
+  senior_high_address?: string | null
+  senior_high_inclusive_years?: string | null
   last_school_year_attended?: string
   submitted_at?: string
   reviewed_at?: string

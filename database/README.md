@@ -19,7 +19,8 @@ database/
 │   ├── 010_landing_hero_image.sql # Adds landing-page hero image settings
 │   ├── 011_fix_academic_years_and_reference_numbers.sql # Keeps active years and submission references unique
 │   ├── 012_student_classification_and_academic_standing.sql # Stores profile classification and enrollment standing
-│   └── 013_student_id_availability_check.sql # Checks entered IDs without exposing other profiles
+│   ├── 013_student_id_availability_check.sql # Checks entered IDs without exposing other profiles
+│   └── 014_student_educational_history.sql # Stores school history from enrollment form
 ├── seeds/
 │   ├── 001_base_data.sql           # Base data (semesters, programs, etc.)
 │   └── 002_admin_user.sql          # Local admin and registrar accounts
@@ -52,7 +53,7 @@ Do not use these passwords on a shared or production project.
 ### Hosted Supabase
 
 1. **Read** [`SETUP_GUIDE.md`](./SETUP_GUIDE.md) for complete setup instructions
-2. **Run** migrations in order (001 through 013)
+2. **Run** migrations in order (001 through 014)
 3. **Seed** base data (001_base_data.sql)
 4. **Create** admin and registrar Auth users with secure, unique passwords
 
@@ -158,6 +159,9 @@ database/migrations/012_student_classification_and_academic_standing.sql
 
 # 13. Check student ID availability securely
 database/migrations/013_student_id_availability_check.sql
+
+# 14. Store elementary, junior high, and senior high school history
+database/migrations/014_student_educational_history.sql
 ```
 
 ### Google student registration

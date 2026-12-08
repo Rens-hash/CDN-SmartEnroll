@@ -76,7 +76,7 @@ Add to your deployment script or `.env` file
 Navigate to Supabase SQL Editor and run scripts in order:
 
 ```bash
-# Run all migrations in order for a new project (001 through 013).
+# Run all migrations in order for a new project (001 through 014).
 # On an existing project, run only migrations that have not yet been applied.
 database/migrations/001_initial_schema.sql
 database/migrations/002_row_level_security.sql
@@ -91,6 +91,7 @@ database/migrations/010_landing_hero_image.sql
 database/migrations/011_fix_academic_years_and_reference_numbers.sql
 database/migrations/012_student_classification_and_academic_standing.sql
 database/migrations/013_student_id_availability_check.sql
+database/migrations/014_student_educational_history.sql
 ```
 
 The landing page reads `landing_page_content` and `landing_page_news`. A 404 for

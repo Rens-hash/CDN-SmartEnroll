@@ -172,6 +172,8 @@ Complete enrollment application with all student-submitted information.
 - `program_id`, `year_level_id` (FK)
 - `student_classification` - 'new', 'old', 'transferee', 'returning'
 - `academic_standing` - 'regular' or 'irregular'
+- School history fields for elementary intermediate, junior high, and senior high
+  school names, addresses, and inclusive years
 - `status` - Application status (see enum below)
 - Previous school info (for transfers)
 - Parent/guardian info
@@ -425,6 +427,7 @@ Migrations are numbered sequentially:
 - `002_row_level_security.sql` - Set up RLS policies
 - `012_student_classification_and_academic_standing.sql` - Store profile classification and enrollment standing
 - `013_student_id_availability_check.sql` - Check student ID availability without exposing other student profiles
+- `014_student_educational_history.sql` - Save school history in enrollment applications
 - Future migrations follow pattern: `00X_description.sql`
 
 Always test migrations in development before production!

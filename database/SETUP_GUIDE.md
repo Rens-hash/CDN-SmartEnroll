@@ -168,6 +168,12 @@ This creates all tables, relationships, indexes, triggers, and functions.
 2. This enables a privacy-safe availability check when a student enters an existing ID.
    The database's unique constraint remains the final protection against duplicate IDs.
 
+### 3.13. Save Student School History
+
+1. Copy and run `database/migrations/014_student_educational_history.sql`.
+2. This adds fields for elementary intermediate, junior high, and senior high school
+   names, addresses, and inclusive years.
+
 ## Step 4: Configure Email OTP Confirmation
 
 In the Supabase Dashboard:

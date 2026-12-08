@@ -738,6 +738,60 @@ export default function EnrollmentManagementPage() {
                   </h4>
                   <div className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
                     <div>
+                      <label className="text-gray-600">Elementary School - Intermediate</label>
+                      <p className="text-gray-900">
+                        {selectedApplication.elementary_intermediate_school || 'Not provided'}
+                      </p>
+                    </div>
+                    <div>
+                      <label className="text-gray-600">Elementary School Address</label>
+                      <p className="text-gray-900">
+                        {selectedApplication.elementary_intermediate_address || 'Not provided'}
+                      </p>
+                    </div>
+                    <div>
+                      <label className="text-gray-600">Elementary Inclusive Years</label>
+                      <p className="text-gray-900">
+                        {selectedApplication.elementary_intermediate_inclusive_years || 'Not provided'}
+                      </p>
+                    </div>
+                    <div>
+                      <label className="text-gray-600">Junior High School</label>
+                      <p className="text-gray-900">
+                        {selectedApplication.junior_high_school || 'Not provided'}
+                      </p>
+                    </div>
+                    <div>
+                      <label className="text-gray-600">Junior High School Address</label>
+                      <p className="text-gray-900">
+                        {selectedApplication.junior_high_address || 'Not provided'}
+                      </p>
+                    </div>
+                    <div>
+                      <label className="text-gray-600">Junior High Inclusive Years</label>
+                      <p className="text-gray-900">
+                        {selectedApplication.junior_high_inclusive_years || 'Not provided'}
+                      </p>
+                    </div>
+                    <div>
+                      <label className="text-gray-600">Senior High School</label>
+                      <p className="text-gray-900">
+                        {selectedApplication.senior_high_school || 'Not provided'}
+                      </p>
+                    </div>
+                    <div>
+                      <label className="text-gray-600">Senior High School Address</label>
+                      <p className="text-gray-900">
+                        {selectedApplication.senior_high_address || 'Not provided'}
+                      </p>
+                    </div>
+                    <div>
+                      <label className="text-gray-600">Senior High Inclusive Years</label>
+                      <p className="text-gray-900">
+                        {selectedApplication.senior_high_inclusive_years || 'Not provided'}
+                      </p>
+                    </div>
+                    <div>
                       <label className="text-gray-600">Previous School Name</label>
                       <p className="text-gray-900">
                         {selectedApplication.previous_school_name || 'Not provided'}

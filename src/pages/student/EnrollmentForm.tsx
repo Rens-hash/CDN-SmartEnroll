@@ -71,6 +71,15 @@ export type EnrollmentFormData = {
   previousSchoolAddress?: string
   lastYearLevel?: string
   previousAcademicYear?: string
+  elementaryIntermediateSchool?: string
+  elementaryIntermediateAddress?: string
+  elementaryIntermediateInclusiveYears?: string
+  juniorHighSchool?: string
+  juniorHighAddress?: string
+  juniorHighInclusiveYears?: string
+  seniorHighSchool?: string
+  seniorHighAddress?: string
+  seniorHighInclusiveYears?: string
 }
 
 const TOTAL_STEPS = 4
@@ -178,6 +187,20 @@ export default function EnrollmentForm() {
             previousSchoolAddress: currentApplication.previous_school_address || undefined,
             lastYearLevel: currentApplication.last_year_level || undefined,
             previousAcademicYear: currentApplication.previous_academic_year || undefined,
+            elementaryIntermediateSchool:
+              currentApplication.elementary_intermediate_school || undefined,
+            elementaryIntermediateAddress:
+              currentApplication.elementary_intermediate_address || undefined,
+            elementaryIntermediateInclusiveYears:
+              currentApplication.elementary_intermediate_inclusive_years || undefined,
+            juniorHighSchool: currentApplication.junior_high_school || undefined,
+            juniorHighAddress: currentApplication.junior_high_address || undefined,
+            juniorHighInclusiveYears:
+              currentApplication.junior_high_inclusive_years || undefined,
+            seniorHighSchool: currentApplication.senior_high_school || undefined,
+            seniorHighAddress: currentApplication.senior_high_address || undefined,
+            seniorHighInclusiveYears:
+              currentApplication.senior_high_inclusive_years || undefined,
           }))
         }
       }
@@ -241,7 +264,11 @@ export default function EnrollmentForm() {
     setError('')
 
     if (!validateStep(currentStep)) {
-      setError('Please fill in all required fields correctly')
+      setError(
+        currentStep === 4
+          ? 'For each school you provide, complete the school name, address, and inclusive years.'
+          : 'Please fill in all required fields correctly.'
+      )
       return
     }
 
@@ -283,8 +310,8 @@ export default function EnrollmentForm() {
       }
     }
 
-    // Save progress after step 2 (create or update application)
-    if (currentStep === 2) {
+    // Persist each validated application step before moving on.
+    if (currentStep === 2 || currentStep === 3) {
       const saved = await saveProgress()
       if (!saved) return
     }
@@ -334,8 +361,26 @@ export default function EnrollmentForm() {
           formData.emergencyContactNumber
         )
       case 4:
-        // Step 4 fields are optional for most students
-        return true
+        return [
+          [
+            formData.elementaryIntermediateSchool,
+            formData.elementaryIntermediateAddress,
+            formData.elementaryIntermediateInclusiveYears,
+          ],
+          [
+            formData.juniorHighSchool,
+            formData.juniorHighAddress,
+            formData.juniorHighInclusiveYears,
+          ],
+          [
+            formData.seniorHighSchool,
+            formData.seniorHighAddress,
+            formData.seniorHighInclusiveYears,
+          ],
+        ].every((schoolFields) => {
+          const hasAnyValue = schoolFields.some((value) => Boolean(value?.trim()))
+          return !hasAnyValue || schoolFields.every((value) => Boolean(value?.trim()))
+        })
       default:
         return false
     }
@@ -371,6 +416,16 @@ export default function EnrollmentForm() {
         previous_school_address: formData.previousSchoolAddress,
         last_year_level: formData.lastYearLevel,
         previous_academic_year: formData.previousAcademicYear,
+        elementary_intermediate_school: formData.elementaryIntermediateSchool,
+        elementary_intermediate_address: formData.elementaryIntermediateAddress,
+        elementary_intermediate_inclusive_years:
+          formData.elementaryIntermediateInclusiveYears,
+        junior_high_school: formData.juniorHighSchool,
+        junior_high_address: formData.juniorHighAddress,
+        junior_high_inclusive_years: formData.juniorHighInclusiveYears,
+        senior_high_school: formData.seniorHighSchool,
+        senior_high_address: formData.seniorHighAddress,
+        senior_high_inclusive_years: formData.seniorHighInclusiveYears,
       }
 
       if (

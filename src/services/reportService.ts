@@ -380,6 +380,15 @@ type PrintableEnrollment = {
   previous_school_name?: string | null
   last_year_level?: string | null
   previous_academic_year?: string | null
+  elementary_intermediate_school?: string | null
+  elementary_intermediate_address?: string | null
+  elementary_intermediate_inclusive_years?: string | null
+  junior_high_school?: string | null
+  junior_high_address?: string | null
+  junior_high_inclusive_years?: string | null
+  senior_high_school?: string | null
+  senior_high_address?: string | null
+  senior_high_inclusive_years?: string | null
 }
 
 type StudentPrintCopy = 'Student Copy' | 'Registrar Copy'
@@ -463,9 +472,12 @@ export const printStudentInformationForm = (
 
         ${section('Educational Background')}
         <tr>${field('Elementary School - Primary', '')}${field('Inclusive Years', '')}</tr>
-        <tr>${field('Elementary School - Intermediate', '')}${field('Inclusive Years', '')}</tr>
-        <tr>${field('Junior High School Where Graduated', '')}${field('Inclusive Years', '')}</tr>
-        <tr>${field('Senior High School Where Graduated', '')}${field('Inclusive Years', '')}</tr>
+        <tr>${field('Elementary School - Intermediate', enrollment?.elementary_intermediate_school)}${field('Inclusive Years', enrollment?.elementary_intermediate_inclusive_years)}</tr>
+        <tr>${field('Elementary School Address', enrollment?.elementary_intermediate_address, 3)}</tr>
+        <tr>${field('Junior High School Where Graduated', enrollment?.junior_high_school)}${field('Inclusive Years', enrollment?.junior_high_inclusive_years)}</tr>
+        <tr>${field('Junior High School Address', enrollment?.junior_high_address, 3)}</tr>
+        <tr>${field('Senior High School Where Graduated', enrollment?.senior_high_school)}${field('Inclusive Years', enrollment?.senior_high_inclusive_years)}</tr>
+        <tr>${field('Senior High School Address', enrollment?.senior_high_address, 3)}</tr>
         <tr>${field('College Last Attended', '')}${field('Inclusive Years', '')}</tr>
         <tr>${field('Previous School / Institution on file', previousSchool, 3)}</tr>
         <tr>${field('Last Year Level / Study Period on file', previousStudyPeriod, 3)}</tr>

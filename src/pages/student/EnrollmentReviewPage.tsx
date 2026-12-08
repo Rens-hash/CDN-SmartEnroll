@@ -179,6 +179,22 @@ export default function EnrollmentReviewPage() {
     (sum, schedule) => sum + (schedule.subject?.total_units || 0),
     0
   )
+  const hasEducationalBackground = [
+    currentApplication.previous_school,
+    currentApplication.previous_school_name,
+    currentApplication.previous_school_address,
+    currentApplication.last_year_level,
+    currentApplication.last_school_year_attended,
+    currentApplication.elementary_intermediate_school,
+    currentApplication.elementary_intermediate_address,
+    currentApplication.elementary_intermediate_inclusive_years,
+    currentApplication.junior_high_school,
+    currentApplication.junior_high_address,
+    currentApplication.junior_high_inclusive_years,
+    currentApplication.senior_high_school,
+    currentApplication.senior_high_address,
+    currentApplication.senior_high_inclusive_years,
+  ].some((value) => Boolean(value?.trim()))
 
   return (
     <StudentLayout currentApplication={currentApplication}>
@@ -362,7 +378,7 @@ export default function EnrollmentReviewPage() {
                 {currentApplication.year_level?.name}
               </p>
             </div>
-            {currentApplication.previous_school && (
+            {hasEducationalBackground && (
               <div>
                 <label className="text-sm font-medium text-gray-700 mb-1">
                   Previous School
@@ -442,7 +458,7 @@ export default function EnrollmentReviewPage() {
         )}
 
         {/* Educational Background */}
-        {currentApplication.previous_school && (
+        {hasEducationalBackground && (
           <Card
             title="Educational Background"
             className="mb-6"
@@ -458,23 +474,109 @@ export default function EnrollmentReviewPage() {
             ) : undefined}
           >
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div>
-                <label className="text-sm font-medium text-gray-700 flex items-center gap-2 mb-1">
-                  <School className="w-4 h-4" />
-                  Previous School
-                </label>
-                <p className="text-gray-900">
-                  {currentApplication.previous_school}
-                </p>
-              </div>
-              {currentApplication.previous_school_address && (
+              {currentApplication.elementary_intermediate_school && (
                 <div>
                   <label className="text-sm font-medium text-gray-700 mb-1">
-                    School Address
+                    Elementary School - Intermediate
                   </label>
                   <p className="text-gray-900">
-                    {currentApplication.previous_school_address}
+                    {currentApplication.elementary_intermediate_school}
                   </p>
+                </div>
+              )}
+              {currentApplication.elementary_intermediate_address && (
+                <div>
+                  <label className="text-sm font-medium text-gray-700 mb-1">
+                    Elementary School Address
+                  </label>
+                  <p className="text-gray-900">
+                    {currentApplication.elementary_intermediate_address}
+                  </p>
+                </div>
+              )}
+              {currentApplication.elementary_intermediate_inclusive_years && (
+                <div>
+                  <label className="text-sm font-medium text-gray-700 mb-1">
+                    Elementary Inclusive Years
+                  </label>
+                  <p className="text-gray-900">
+                    {currentApplication.elementary_intermediate_inclusive_years}
+                  </p>
+                </div>
+              )}
+              {currentApplication.junior_high_school && (
+                <div>
+                  <label className="text-sm font-medium text-gray-700 mb-1">
+                    Junior High School
+                  </label>
+                  <p className="text-gray-900">{currentApplication.junior_high_school}</p>
+                </div>
+              )}
+              {currentApplication.junior_high_address && (
+                <div>
+                  <label className="text-sm font-medium text-gray-700 mb-1">
+                    Junior High School Address
+                  </label>
+                  <p className="text-gray-900">{currentApplication.junior_high_address}</p>
+                </div>
+              )}
+              {currentApplication.junior_high_inclusive_years && (
+                <div>
+                  <label className="text-sm font-medium text-gray-700 mb-1">
+                    Junior High Inclusive Years
+                  </label>
+                  <p className="text-gray-900">
+                    {currentApplication.junior_high_inclusive_years}
+                  </p>
+                </div>
+              )}
+              {currentApplication.senior_high_school && (
+                <div>
+                  <label className="text-sm font-medium text-gray-700 mb-1">
+                    Senior High School
+                  </label>
+                  <p className="text-gray-900">{currentApplication.senior_high_school}</p>
+                </div>
+              )}
+              {currentApplication.senior_high_address && (
+                <div>
+                  <label className="text-sm font-medium text-gray-700 mb-1">
+                    Senior High School Address
+                  </label>
+                  <p className="text-gray-900">{currentApplication.senior_high_address}</p>
+                </div>
+              )}
+              {currentApplication.senior_high_inclusive_years && (
+                <div>
+                  <label className="text-sm font-medium text-gray-700 mb-1">
+                    Senior High Inclusive Years
+                  </label>
+                  <p className="text-gray-900">
+                    {currentApplication.senior_high_inclusive_years}
+                  </p>
+                </div>
+              )}
+              {currentApplication.previous_school && (
+                <div>
+                  <label className="text-sm font-medium text-gray-700 mb-1">Previous School</label>
+                  <p className="text-gray-900">{currentApplication.previous_school}</p>
+                </div>
+              )}
+              {currentApplication.previous_school_name && (
+                <div>
+                  <label className="text-sm font-medium text-gray-700 mb-1">
+                    Previous School Name
+                  </label>
+                  <p className="text-gray-900">{currentApplication.previous_school_name}</p>
+                </div>
+              )}
+              {currentApplication.previous_school_address && (
+                <div>
+                  <label className="text-sm font-medium text-gray-700 flex items-center gap-2 mb-1">
+                    <School className="w-4 h-4" />
+                    Previous School Address
+                  </label>
+                  <p className="text-gray-900">{currentApplication.previous_school_address}</p>
                 </div>
               )}
               {currentApplication.last_year_level && (
