@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent, type InputHTMLAttributes } from 'react'
+import { useEffect, useState, type ChangeEvent, type FormEvent, type InputHTMLAttributes } from 'react'
 import { ZodError } from 'zod'
 import { AdminLayout } from '../../components/admin/AdminLayout'
 import { Alert } from '../../components/common/Alert'
@@ -12,6 +12,7 @@ import {
   getLandingPageContent,
   updateLandingNews,
   updateLandingPageContent,
+  uploadLandingHeroImage,
 } from '../../services/landingPageService'
 import { DEFAULT_LANDING_PAGE_CONTENT } from '../../data/landingPageDefaults'
 import type {
@@ -19,7 +20,7 @@ import type {
   LandingNewsItem,
   LandingPageContent,
 } from '../../types/landingPage'
-import { Edit, Save, Trash2, X } from 'lucide-react'
+import { Edit, Save, Trash2, Upload, X } from 'lucide-react'
 
 const EMPTY_NEWS_FORM: LandingNewsInput = {
   tag: '',
@@ -98,6 +99,77 @@ function ListField({ label, values, onChange, helperText }: ListFieldProps) {
         onChange(value.split('\n').map((item) => item.trim()).filter(Boolean))
       }
     />
+  )
+}
+
+interface HeroImageFieldProps {
+  value: string
+  onChange: (value: string) => void
+}
+
+function HeroImageField({ value, onChange }: HeroImageFieldProps) {
+  const [uploading, setUploading] = useState(false)
+  const [uploadError, setUploadError] = useState('')
+
+  const handleFileChange = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file) return
+
+    setUploading(true)
+    setUploadError('')
+    try {
+      const url = await uploadLandingHeroImage(file)
+      onChange(url)
+    } catch (uploadFailure) {
+      setUploadError(errorMessage(uploadFailure))
+    } finally {
+      setUploading(false)
+    }
+  }
+
+  return (
+    <div className="md:col-span-2">
+      <span className="mb-1 block text-sm font-medium text-gray-700">
+        Hero background photo
+        <span className="ml-1 text-red-500">*</span>
+      </span>
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
+        <div className="h-32 w-full max-w-xs shrink-0 overflow-hidden rounded-lg border border-gray-200 bg-gray-100">
+          {value ? (
+            <img src={value} alt="Hero background preview" className="h-full w-full object-cover" />
+          ) : (
+            <div className="flex h-full items-center justify-center text-xs text-gray-400">
+              No photo selected
+            </div>
+          )}
+        </div>
+        <div className="flex-1 space-y-3">
+          <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50">
+            <Upload className="h-4 w-4" />
+            {uploading ? 'Uploading…' : 'Upload photo'}
+            <input
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={handleFileChange}
+              disabled={uploading}
+            />
+          </label>
+          <input
+            className="input"
+            type="text"
+            value={value}
+            onChange={(event) => onChange(event.target.value)}
+            placeholder="/photos/… or https://…"
+          />
+          <p className="text-xs text-gray-500">
+            Upload a JPG or PNG (up to 5 MB), or paste a public image path/URL.
+          </p>
+          {uploadError && <p className="text-xs text-red-600">{uploadError}</p>}
+        </div>
+      </div>
+    </div>
   )
 }
 
@@ -358,12 +430,9 @@ export default function LandingPageManagementPage() {
                   multiline
                   onChange={(value) => updateHero({ description: value })}
                 />
-                <TextField
-                  label="Google Maps Street View embed URL"
-                  value={content.hero.streetViewEmbedUrl}
-                  type="url"
-                  helperText="Use the Google Maps embed URL for the campus panorama."
-                  onChange={(value) => updateHero({ streetViewEmbedUrl: value })}
+                <HeroImageField
+                  value={content.hero.heroImage}
+                  onChange={(value) => updateHero({ heroImage: value })}
                 />
               </div>
               <h4 className="mb-3 mt-6 font-semibold text-gray-800">Hero statistics</h4>

@@ -30,6 +30,24 @@ const toNewsRow = (input: LandingNewsInput) => {
   }
 }
 
+/**
+ * Upload a hero background photo to the public landing-assets bucket and
+ * return its public URL.
+ */
+export const uploadLandingHeroImage = async (file: File): Promise<string> => {
+  const fileExt = file.name.split('.').pop()?.toLowerCase() || 'jpg'
+  const fileName = `hero/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${fileExt}`
+
+  const { error } = await supabase.storage
+    .from('landing-assets')
+    .upload(fileName, file, { cacheControl: '3600', upsert: false })
+
+  if (error) throw error
+
+  const { data } = supabase.storage.from('landing-assets').getPublicUrl(fileName)
+  return data.publicUrl
+}
+
 export const getLandingPageContent = async (): Promise<LandingPageContent> => {
   const { data, error } = await supabase
     .from('landing_page_content')

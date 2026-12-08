@@ -12,14 +12,12 @@ const isHttpUrl = (value: string) => {
   }
 }
 
-const isGoogleMapsEmbedUrl = (value: string) => {
-  try {
-    const url = new URL(value)
-    return url.origin === 'https://www.google.com' && url.pathname === '/maps/embed'
-  } catch {
-    return false
-  }
-}
+// Accepts either a local public path (e.g. /photos/x.jpg) or an HTTP(S) URL.
+const isImageSource = (value: string) =>
+  (value.startsWith('/') && !value.startsWith('//')) || isHttpUrl(value)
+
+const imageSource = () =>
+  text(500).refine(isImageSource, 'Use a local path or an HTTP(S) image URL')
 
 export const landingPageContentSchema: z.ZodType<LandingPageContent> = z.object({
   hero: z.object({
@@ -27,11 +25,7 @@ export const landingPageContentSchema: z.ZodType<LandingPageContent> = z.object(
     titlePrefix: text(),
     titleHighlight: text(),
     description: text(1200),
-    streetViewEmbedUrl: z
-      .string()
-      .trim()
-      .url()
-      .refine(isGoogleMapsEmbedUrl, 'Use a Google Maps embed URL'),
+    heroImage: imageSource(),
     stats: z.array(z.object({ value: text(80), label: text(120) })).min(1).max(4),
   }),
   lpt: z.object({
@@ -50,10 +44,7 @@ export const landingPageContentSchema: z.ZodType<LandingPageContent> = z.object(
     qualifications: textList,
     documents: textList,
     documentNote: text(500),
-    flyerImage: text(500).refine(
-      (value) => (value.startsWith('/') && !value.startsWith('//')) || isHttpUrl(value),
-      'Use a local path or an HTTP(S) image URL'
-    ),
+    flyerImage: imageSource(),
     contactPhone: text(80),
   }),
   features: z.object({

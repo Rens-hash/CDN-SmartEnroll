@@ -7,8 +7,7 @@ export const DEFAULT_LANDING_PAGE_CONTENT: LandingPageContent = {
     titleHighlight: 'smart way',
     description:
       'SMART ENROLL is the official online enrollment portal — a fast, secure, and paperless way for students to register, choose subjects, and complete requirements from any device.',
-    streetViewEmbedUrl:
-      'https://www.google.com/maps/embed?pb=!4v1796700000000!6m8!1m7!1sKKHxF0qc3pdvFeuuPP4FaA!2m2!1d13.3066964!2d121.2920006!3f139.58!4f-5.45!5f0.7820865974627469',
+    heroImage: '/photos/920911158_1516674721525737_353258678278614186_n.jpg',
     stats: [
       { value: '100%', label: 'Paperless' },
       { value: '24/7', label: 'Available online' },

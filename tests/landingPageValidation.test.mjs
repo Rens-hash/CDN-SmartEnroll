@@ -19,16 +19,26 @@ test('default landing content matches the seeded database content and schema', (
   assert.deepEqual(landingPageContentSchema.parse(DEFAULT_LANDING_PAGE_CONTENT), DEFAULT_LANDING_PAGE_CONTENT)
 })
 
-test('landing content rejects non-Google Maps Street View URLs', () => {
-  const invalidContent = {
+test('hero background accepts a local path or image URL and rejects other values', () => {
+  const withLocalPath = {
+    ...DEFAULT_LANDING_PAGE_CONTENT,
+    hero: { ...DEFAULT_LANDING_PAGE_CONTENT.hero, heroImage: '/photos/campus.jpg' },
+  }
+  const withRemoteUrl = {
     ...DEFAULT_LANDING_PAGE_CONTENT,
     hero: {
       ...DEFAULT_LANDING_PAGE_CONTENT.hero,
-      streetViewEmbedUrl: 'https://example.com/iframe',
+      heroImage: 'https://cdn.example.com/campus.jpg',
     },
   }
+  const withInvalidValue = {
+    ...DEFAULT_LANDING_PAGE_CONTENT,
+    hero: { ...DEFAULT_LANDING_PAGE_CONTENT.hero, heroImage: 'not-a-valid-source' },
+  }
 
-  assert.equal(landingPageContentSchema.safeParse(invalidContent).success, false)
+  assert.equal(landingPageContentSchema.safeParse(withLocalPath).success, true)
+  assert.equal(landingPageContentSchema.safeParse(withRemoteUrl).success, true)
+  assert.equal(landingPageContentSchema.safeParse(withInvalidValue).success, false)
 })
 
 test('news posts require a safe web URL', () => {

@@ -210,12 +210,10 @@ export default function LandingPage() {
           className="pointer-events-none absolute inset-y-0 left-1/2 w-screen -translate-x-1/2 overflow-hidden"
           aria-hidden="true"
         >
-          <iframe
-            title="Google Maps Street View near Colegio de Naujan"
-            src={content.hero.streetViewEmbedUrl}
-            className="absolute inset-0 h-full w-full border-0"
-            loading="eager"
-            referrerPolicy="no-referrer-when-downgrade"
+          <img
+            src={content.hero.heroImage}
+            alt=""
+            className="absolute inset-0 h-full w-full object-cover"
           />
           <div className="absolute inset-0 bg-gradient-to-br from-primary-950/60 via-primary-950/50 to-primary-950/70" />
         </div>

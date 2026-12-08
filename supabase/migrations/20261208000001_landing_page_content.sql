@@ -1,10 +1,10 @@
-CREATE TABLE public.landing_page_content (
+CREATE TABLE IF NOT EXISTS public.landing_page_content (
     id SMALLINT PRIMARY KEY DEFAULT 1 CHECK (id = 1),
     content JSONB NOT NULL CHECK (jsonb_typeof(content) = 'object'),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-CREATE TABLE public.landing_page_news (
+CREATE TABLE IF NOT EXISTS public.landing_page_news (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     tag TEXT NOT NULL CHECK (length(btrim(tag)) > 0),
     display_date TEXT NOT NULL CHECK (length(btrim(display_date)) > 0),
@@ -17,18 +17,20 @@ CREATE TABLE public.landing_page_news (
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-CREATE INDEX landing_page_news_public_order_idx
+CREATE INDEX IF NOT EXISTS landing_page_news_public_order_idx
     ON public.landing_page_news (is_published, sort_order, created_at DESC);
 
 ALTER TABLE public.landing_page_content ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.landing_page_news ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "Public can read landing page content" ON public.landing_page_content;
 CREATE POLICY "Public can read landing page content"
     ON public.landing_page_content
     FOR SELECT
     TO anon, authenticated
     USING (TRUE);
 
+DROP POLICY IF EXISTS "Admins can update landing page content" ON public.landing_page_content;
 CREATE POLICY "Admins can update landing page content"
     ON public.landing_page_content
     FOR UPDATE
@@ -36,12 +38,14 @@ CREATE POLICY "Admins can update landing page content"
     USING (public.is_admin())
     WITH CHECK (public.is_admin());
 
+DROP POLICY IF EXISTS "Public can read published landing news" ON public.landing_page_news;
 CREATE POLICY "Public can read published landing news"
     ON public.landing_page_news
     FOR SELECT
     TO anon, authenticated
     USING (is_published = TRUE);
 
+DROP POLICY IF EXISTS "Admins can manage landing news" ON public.landing_page_news;
 CREATE POLICY "Admins can manage landing news"
     ON public.landing_page_news
     FOR ALL
@@ -63,7 +67,7 @@ VALUES (
         "titlePrefix": "Enroll at Colegio de Naujan the",
         "titleHighlight": "smart way",
         "description": "SMART ENROLL is the official online enrollment portal — a fast, secure, and paperless way for students to register, choose subjects, and complete requirements from any device.",
-        "streetViewEmbedUrl": "https://www.google.com/maps/embed?pb=!4v1796700000000!6m8!1m7!1sKKHxF0qc3pdvFeuuPP4FaA!2m2!1d13.3066964!2d121.2920006!3f139.58!4f-5.45!5f0.7820865974627469",
+        "heroImage": "/photos/920911158_1516674721525737_353258678278614186_n.jpg",
         "stats": [
           {"value": "100%", "label": "Paperless"},
           {"value": "24/7", "label": "Available online"},
@@ -147,22 +151,35 @@ ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO public.landing_page_news
     (tag, display_date, title, description, href, is_published, sort_order)
-VALUES
-    (
-        'Milestone',
-        'April 29, 2026',
-        'Pioneer batch holds first-ever commencement exercises',
-        'CHED MIMAROPA joined the pioneer graduation of Colegio de Naujan — a milestone in the municipality’s effort to expand access to free, quality tertiary education.',
-        'https://mimaropa.ched.gov.ph/',
-        TRUE,
-        0
-    ),
-    (
-        'Achievement',
-        'October 21, 2026',
-        'Student places 2nd in Local Governance Quiz Bee',
-        'Colegio de Naujan student Katrina T. Rufino placed second in the Local Governance Quiz Bee held during Local Government Code Month in Calapan City.',
-        'https://ormindoro.gov.ph/2026/10/23/mga-mag-aaral-ng-limang-paaralan-sa-ormin-nagtagisan-sa-local-governance-quiz-bee/',
-        TRUE,
-        1
-    );
+SELECT
+    seed.tag,
+    seed.display_date,
+    seed.title,
+    seed.description,
+    seed.href,
+    seed.is_published,
+    seed.sort_order
+FROM (
+    VALUES
+        (
+            'Milestone',
+            'April 29, 2026',
+            'Pioneer batch holds first-ever commencement exercises',
+            'CHED MIMAROPA joined the pioneer graduation of Colegio de Naujan — a milestone in the municipality’s effort to expand access to free, quality tertiary education.',
+            'https://mimaropa.ched.gov.ph/',
+            TRUE,
+            0
+        ),
+        (
+            'Achievement',
+            'October 21, 2026',
+            'Student places 2nd in Local Governance Quiz Bee',
+            'Colegio de Naujan student Katrina T. Rufino placed second in the Local Governance Quiz Bee held during Local Government Code Month in Calapan City.',
+            'https://ormindoro.gov.ph/2026/10/23/mga-mag-aaral-ng-limang-paaralan-sa-ormin-nagtagisan-sa-local-governance-quiz-bee/',
+            TRUE,
+            1
+        )
+) AS seed(tag, display_date, title, description, href, is_published, sort_order)
+WHERE NOT EXISTS (
+    SELECT 1 FROM public.landing_page_news news WHERE news.title = seed.title
+);
