@@ -24,7 +24,7 @@ export const Step1StudentInfo: React.FC<Step1Props> = ({ formData }) => {
         />
         {!formData.studentNumber && (
           <p className="text-sm text-gray-500">
-            New and transferee students receive a new school ID when they continue. Continuing and returning students use their existing ID.
+            New and transferee students receive a new school ID when they continue. Continuing and returning students can enter their existing ID in the Academic Information step.
           </p>
         )}
 

@@ -146,6 +146,14 @@ This creates all tables, relationships, indexes, triggers, and functions.
 4. If the migration succeeds but the API still reports that a table is not found,
    run `NOTIFY pgrst, 'reload schema';` in the SQL Editor, then reload the app.
 
+### 3.10. Fix Academic-Year Activation and Enrollment References
+
+1. Copy and run `database/migrations/010_landing_hero_image.sql` if it has not already
+   been applied.
+2. Run `database/migrations/011_fix_academic_years_and_reference_numbers.sql`.
+3. This enforces a single active academic year and prevents duplicate enrollment
+   reference numbers when students submit applications.
+
 ## Step 4: Configure Email OTP Confirmation
 
 In the Supabase Dashboard:

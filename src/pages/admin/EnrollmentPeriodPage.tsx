@@ -120,21 +120,20 @@ export default function EnrollmentPeriodPage() {
     const openingDate = `${periodForm.opening_date}T00:00:00`
     const closingDate = `${periodForm.closing_date}T23:59:59`
 
-    // Check for overlapping periods
-    const hasOverlap = await checkPeriodOverlap(
-      openingDate,
-      closingDate,
-      editMode && selectedPeriod ? selectedPeriod.id : undefined
-    )
-
-    if (hasOverlap) {
-      setError('This period overlaps with an existing enrollment period')
-      return
-    }
-
     try {
       setProcessing(true)
       setError('')
+      const hasOverlap = await checkPeriodOverlap(
+        openingDate,
+        closingDate,
+        editMode && selectedPeriod ? selectedPeriod.id : undefined
+      )
+
+      if (hasOverlap) {
+        setError('This period overlaps with an existing enrollment period')
+        return
+      }
+
       const periodInput = {
         ...periodForm,
         opening_date: openingDate,
@@ -277,11 +276,14 @@ export default function EnrollmentPeriodPage() {
 
   const handleToggleYearStatus = async (year: any) => {
     try {
+      setProcessing(true)
       await toggleAcademicYearStatus(year.id, !year.is_active)
       setSuccess(`Academic year ${year.is_active ? 'deactivated' : 'activated'}`)
       await loadData()
     } catch (err: any) {
       setError(err.message || 'Failed to update status')
+    } finally {
+      setProcessing(false)
     }
   }
 
@@ -362,7 +364,7 @@ export default function EnrollmentPeriodPage() {
               </div>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full">
+                <table className="w-full min-w-[42rem]">
                   <thead className="bg-gray-50">
                     <tr>
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Academic Year</th>
@@ -449,7 +451,7 @@ export default function EnrollmentPeriodPage() {
               </div>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full">
+                <table className="w-full min-w-[28rem]">
                   <thead className="bg-gray-50">
                     <tr>
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Academic Year</th>
@@ -472,22 +474,25 @@ export default function EnrollmentPeriodPage() {
                           <div className="flex items-center justify-end gap-2">
                             <button
                               onClick={() => handleEditYear(year)}
-                              className="text-blue-600 hover:text-blue-900"
+                              className="inline-flex h-10 w-10 items-center justify-center text-blue-600 hover:text-blue-900"
                               title="Edit"
+                              disabled={processing}
                             >
                               <Edit className="w-4 h-4" />
                             </button>
                             <button
                               onClick={() => handleToggleYearStatus(year)}
-                              className={year.is_active ? "text-orange-600 hover:text-orange-900" : "text-green-600 hover:text-green-900"}
+                              className={`inline-flex h-10 w-10 items-center justify-center ${year.is_active ? "text-orange-600 hover:text-orange-900" : "text-green-600 hover:text-green-900"}`}
                               title={year.is_active ? 'Deactivate' : 'Activate'}
+                              disabled={processing}
                             >
                               {year.is_active ? <XCircle className="w-4 h-4" /> : <CheckCircle className="w-4 h-4" />}
                             </button>
                             <button
                               onClick={() => handleDeleteYear(year)}
-                              className="text-red-600 hover:text-red-900"
+                              className="inline-flex h-10 w-10 items-center justify-center text-red-600 hover:text-red-900"
                               title="Delete"
+                              disabled={processing}
                             >
                               <Trash2 className="w-4 h-4" />
                             </button>
@@ -505,7 +510,7 @@ export default function EnrollmentPeriodPage() {
         {/* Enrollment Period Modal */}
         {modalOpen && (
           <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-            <div className="bg-white rounded-lg max-w-md w-full">
+            <div className="max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-lg bg-white">
               <div className="border-b px-6 py-4 flex items-center justify-between">
                 <h3 className="text-lg font-semibold">
                   {editMode ? 'Edit Enrollment Period' : 'Add Enrollment Period'}
@@ -588,7 +593,7 @@ export default function EnrollmentPeriodPage() {
         {/* Academic Year Modal */}
         {yearModalOpen && (
           <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-            <div className="bg-white rounded-lg max-w-md w-full">
+            <div className="max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-lg bg-white">
               <div className="border-b px-6 py-4 flex items-center justify-between">
                 <h3 className="text-lg font-semibold">
                   {editMode ? 'Edit Academic Year' : 'Add Academic Year'}

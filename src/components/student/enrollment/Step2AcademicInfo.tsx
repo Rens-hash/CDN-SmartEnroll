@@ -77,8 +77,21 @@ export const Step2AcademicInfo: React.FC<Step2Props> = ({ formData, updateFormDa
           ]}
         />
         <p className="text-sm text-gray-500">
-          New and transferee students are assigned a school ID when they continue. Continuing and returning students keep the ID already on their profile.
+          New and transferee students are assigned a school ID when they continue. Continuing and returning students keep their existing ID; enter it below if it is missing from your profile.
         </p>
+
+        {['old', 'returning'].includes(formData.studentClassification) && !formData.studentNumber && (
+          <Input
+            label="Existing Student ID"
+            value={formData.studentNumber || ''}
+            onChange={(e) => updateFormData({ studentNumber: e.target.value.trim() })}
+            placeholder="e.g., 2024-0123"
+            pattern="\d{4}-\d{4}"
+            maxLength={9}
+            required
+            helperText="Enter the student ID issued by Colegio de Naujan (format: YYYY-NNNN)."
+          />
+        )}
 
         {/* Academic Year */}
         <div>
@@ -91,7 +104,11 @@ export const Step2AcademicInfo: React.FC<Step2Props> = ({ formData, updateFormDa
             disabled
             className="input bg-gray-50"
           />
-          <p className="mt-1 text-xs text-gray-500">Current active academic year</p>
+          <p className="mt-1 text-xs text-gray-500">
+            {academicYear
+              ? 'Current active academic year'
+              : 'No active academic year is set. Please contact the registrar.'}
+          </p>
         </div>
 
         {/* Semester */}

@@ -76,7 +76,7 @@ Add to your deployment script or `.env` file
 Navigate to Supabase SQL Editor and run scripts in order:
 
 ```bash
-# Run all migrations in order for a new project (001 through 009).
+# Run all migrations in order for a new project (001 through 011).
 # On an existing project, run only migrations that have not yet been applied.
 database/migrations/001_initial_schema.sql
 database/migrations/002_row_level_security.sql
@@ -87,6 +87,8 @@ database/migrations/006_auto_student_number_on_enrollment.sql
 database/migrations/007_google_student_registration.sql
 database/migrations/008_notification_workflows.sql
 database/migrations/009_landing_page_content.sql
+database/migrations/010_landing_hero_image.sql
+database/migrations/011_fix_academic_years_and_reference_numbers.sql
 ```
 
 The landing page reads `landing_page_content` and `landing_page_news`. A 404 for
@@ -95,6 +97,9 @@ Supabase project configured in the deployed app. Apply
 `database/migrations/009_landing_page_content.sql` in that project's SQL Editor. If
 the migration succeeded but the API still reports the tables as missing, run
 `NOTIFY pgrst, 'reload schema';` in the SQL Editor and reload the app.
+
+Migration 011 ensures only one academic year can be active and generates enrollment
+reference numbers with an atomic counter to prevent duplicate submission keys.
 
 ### 2. Seed Base Data
 

@@ -6,6 +6,7 @@ import { Button } from '../../components/common/Button'
 import AnimatedBackground from '../../components/common/AnimatedBackground'
 import { useAuth } from '../../lib/AuthContext'
 import { supabase } from '../../lib/supabase'
+import { getUserFriendlyErrorMessage } from '../../utils/errorHandler'
 import {
   registerStudent,
   signInWithGoogle,
@@ -143,7 +144,9 @@ export default function RegisterPage() {
           setIsGoogleRegistration(true)
         }
       } catch (err: any) {
-        if (active) setError(err.message || 'Could not prepare your Google account')
+        if (active) {
+          setError(getUserFriendlyErrorMessage(err, 'Could not prepare your Google account. Please try again.'))
+        }
       } finally {
         if (active) setCheckingGoogleAccount(false)
       }
@@ -226,7 +229,12 @@ export default function RegisterPage() {
         },
       })
     } catch (err: any) {
-      setError(err.message || 'Failed to create account')
+      setError(
+        getUserFriendlyErrorMessage(
+          err,
+          'Could not create your account. Please try again or contact the registrar if the problem continues.'
+        )
+      )
     } finally {
       setLoading(false)
     }
@@ -240,7 +248,7 @@ export default function RegisterPage() {
     try {
       await signInWithGoogle(`${window.location.origin}/register?oauth=google`)
     } catch (err: any) {
-      setError(err.message || 'Could not start Google sign-in')
+      setError(getUserFriendlyErrorMessage(err, 'Could not start Google sign-in. Please try again.'))
       setLoading(false)
     }
   }
@@ -264,7 +272,7 @@ export default function RegisterPage() {
         },
       })
     } catch (err: any) {
-      setError(err.message || 'Failed to verify your email')
+      setError(getUserFriendlyErrorMessage(err, 'Could not verify your email. Check the code and try again.'))
     } finally {
       setLoading(false)
     }
@@ -279,7 +287,7 @@ export default function RegisterPage() {
       await resendStudentRegistrationCode(formData.email)
       setSuccessMessage(`A new verification code has been sent to ${formData.email}.`)
     } catch (err: any) {
-      setError(err.message || 'Failed to resend the verification code')
+      setError(getUserFriendlyErrorMessage(err, 'Could not resend the verification code. Please try again.'))
     } finally {
       setLoading(false)
     }

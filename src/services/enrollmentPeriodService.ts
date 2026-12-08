@@ -145,6 +145,10 @@ export const getAllAcademicYears = async () => {
 export const createAcademicYear = async (
   year: Pick<AcademicYear, 'year_start' | 'year_end' | 'is_active'>
 ) => {
+  if (year.is_active) {
+    await deactivateOtherAcademicYears()
+  }
+
   const { data, error } = await supabase
     .from('academic_years')
     .insert(year)
@@ -162,6 +166,10 @@ export const updateAcademicYear = async (
   id: string,
   updates: Partial<Pick<AcademicYear, 'year_start' | 'year_end' | 'is_active'>>
 ) => {
+  if (updates.is_active) {
+    await deactivateOtherAcademicYears(id)
+  }
+
   const { data, error } = await supabase
     .from('academic_years')
     .update(updates)
@@ -189,15 +197,19 @@ export const deleteAcademicYear = async (id: string) => {
  * Toggle academic year active status
  */
 export const toggleAcademicYearStatus = async (id: string, isActive: boolean) => {
-  const { data, error } = await supabase
-    .from('academic_years')
-    .update({ is_active: isActive })
-    .eq('id', id)
-    .select()
-    .single()
+  return updateAcademicYear(id, { is_active: isActive })
+}
 
+const deactivateOtherAcademicYears = async (exceptId?: string) => {
+  let query = supabase
+    .from('academic_years')
+    .update({ is_active: false })
+    .eq('is_active', true)
+
+  if (exceptId) query = query.neq('id', exceptId)
+
+  const { error } = await query
   if (error) throw error
-  return data
 }
 
 /**

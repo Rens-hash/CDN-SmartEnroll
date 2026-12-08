@@ -93,10 +93,10 @@ export const getActiveAcademicYear = async () => {
     .from('academic_years')
     .select('*')
     .eq('is_active', true)
-    .single()
+    .maybeSingle()
 
   if (error) throw error
-  return data as AcademicYear
+  return data as AcademicYear | null
 }
 
 /**

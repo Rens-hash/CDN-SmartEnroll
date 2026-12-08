@@ -12,8 +12,12 @@ import {
   updateEnrollmentApplication,
   isEnrollmentFormComplete,
 } from '../../services/enrollmentService'
-import { assignStudentNumberForEnrollment } from '../../services/userService'
+import {
+  assignStudentNumberForEnrollment,
+  saveOwnStudentNumberForEnrollment,
+} from '../../services/userService'
 import { StudentClassification } from '../../types'
+import { isValidStudentNumber } from '../../utils/validation'
 import { 
   ChevronLeft, 
   ChevronRight, 
@@ -230,13 +234,16 @@ export default function EnrollmentForm() {
   const handleNext = async () => {
     setError('')
     
-    if (
-      currentStep === 2 &&
-      ['old', 'returning'].includes(formData.studentClassification) &&
-      !formData.studentNumber
-    ) {
-      setError('We could not find an existing student ID on your profile. Please contact the registrar before continuing.')
-      return
+    if (currentStep === 2 && ['old', 'returning'].includes(formData.studentClassification)) {
+      if (!formData.studentNumber?.trim()) {
+        setError('Enter your existing student ID to continue.')
+        return
+      }
+
+      if (!isValidStudentNumber(formData.studentNumber.trim())) {
+        setError('Enter your student ID in the YYYY-NNNN format.')
+        return
+      }
     }
 
     // Validate current step before proceeding
@@ -326,6 +333,22 @@ export default function EnrollmentForm() {
         previous_academic_year: formData.previousAcademicYear,
       }
 
+      if (
+        ['old', 'returning'].includes(formData.studentClassification) &&
+        !profile.student_number
+      ) {
+        const existingStudentNumber = formData.studentNumber?.trim()
+        if (!existingStudentNumber || !isValidStudentNumber(existingStudentNumber)) {
+          throw new Error('Enter your existing student ID in the YYYY-NNNN format.')
+        }
+
+        const savedStudentNumber = await saveOwnStudentNumberForEnrollment(
+          profile.user_id,
+          existingStudentNumber
+        )
+        setFormData((previous) => ({ ...previous, studentNumber: savedStudentNumber }))
+      }
+
       if (!applicationId) {
         const newApp = await createEnrollmentApplication({
           student_id: profile.id,
@@ -338,7 +361,7 @@ export default function EnrollmentForm() {
 
       if (
         ['new', 'transferee'].includes(formData.studentClassification) &&
-        !formData.studentNumber
+        !profile.student_number
       ) {
         const studentNumber = await assignStudentNumberForEnrollment()
         setFormData(prev => ({ ...prev, studentNumber }))

@@ -109,10 +109,47 @@ export const isStudentNumberUnique = async (studentNumber: string, excludeUserId
     query = query.neq('user_id', excludeUserId)
   }
 
-  const { data, error } = await query.single()
+  const { data, error } = await query.limit(1).maybeSingle()
+  if (error) throw error
+  return data === null
+}
 
-  // If no data found (error), student number is unique
-  return error !== null || data === null
+/**
+ * Save a continuing student's existing ID when their profile has none.
+ */
+export const saveOwnStudentNumberForEnrollment = async (
+  userId: string,
+  studentNumber: string
+): Promise<string> => {
+  const normalizedNumber = studentNumber.trim()
+  if (!isValidStudentNumber(normalizedNumber)) {
+    throw new Error('Enter your student ID in the YYYY-NNNN format.')
+  }
+
+  const { data, error } = await supabase
+    .from('student_profiles')
+    .update({ student_number: normalizedNumber })
+    .eq('user_id', userId)
+    .is('student_number', null)
+    .select('student_number')
+    .maybeSingle()
+
+  if (error) throw error
+  if (data?.student_number) return data.student_number
+
+  const { data: existingProfile, error: profileError } = await supabase
+    .from('student_profiles')
+    .select('student_number')
+    .eq('user_id', userId)
+    .maybeSingle()
+
+  if (profileError) throw profileError
+  if (existingProfile?.student_number === normalizedNumber) return normalizedNumber
+  if (existingProfile?.student_number) {
+    throw new Error('A different student ID is already assigned to your profile. Contact the registrar for help.')
+  }
+
+  throw new Error('We could not find your student profile. Please refresh and try again.')
 }
 
 /**

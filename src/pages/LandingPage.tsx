@@ -92,6 +92,28 @@ export default function LandingPage() {
     return () => window.clearInterval(timer)
   }, [heroImages.length])
 
+  useEffect(() => {
+    const cards = document.querySelectorAll<HTMLElement>('.scroll-reveal')
+    if (!('IntersectionObserver' in window)) {
+      cards.forEach((card) => card.classList.add('is-visible'))
+      return
+    }
+
+    const observer = new IntersectionObserver(
+      (entries, currentObserver) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return
+          entry.target.classList.add('is-visible')
+          currentObserver.unobserve(entry.target)
+        })
+      },
+      { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
+    )
+
+    cards.forEach((card) => observer.observe(card))
+    return () => observer.disconnect()
+  }, [content, news])
+
   const navLinks = [
     { label: 'Features', href: '#features' },
     { label: 'How it works', href: '#how-it-works' },
@@ -299,7 +321,7 @@ export default function LandingPage() {
           style={{ animationDelay: '0.4s' }}
         >
           {content.hero.stats.map((stat) => (
-            <div key={stat.label} className="glass-card rounded-2xl p-4 sm:p-5">
+            <div key={stat.label} className="scroll-reveal glass-card rounded-2xl p-4 sm:p-5">
               <p className="bg-gradient-to-r from-white to-secondary-200 bg-clip-text text-2xl font-bold text-transparent sm:text-3xl">
                 {stat.value}
               </p>
@@ -349,7 +371,7 @@ export default function LandingPage() {
         id="lpt-achievement"
         className="relative mx-auto max-w-7xl scroll-mt-24 px-4 pt-4 pb-20 sm:px-6 sm:pt-16 lg:px-8"
       >
-        <div className="glass-card relative overflow-hidden rounded-[2rem] border-secondary-300/30 bg-gradient-to-br from-primary-800/80 via-primary-900/70 to-primary-950/90 p-8 shadow-2xl shadow-black/20 sm:p-12">
+        <div className="scroll-reveal glass-card relative overflow-hidden rounded-[2rem] border-secondary-300/30 bg-gradient-to-br from-primary-800/80 via-primary-900/70 to-primary-950/90 p-8 shadow-2xl shadow-black/20 sm:p-12">
           <div className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-secondary-400/15 blur-3xl" />
           <div className="relative mx-auto flex max-w-4xl flex-col items-center gap-8 text-center sm:flex-row sm:text-left">
             <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-3xl border border-secondary-300/30 bg-secondary-400/15 text-secondary-300 shadow-lg shadow-secondary-500/10 sm:h-28 sm:w-28">
@@ -389,7 +411,7 @@ export default function LandingPage() {
         </div>
 
         <div className="grid gap-6 lg:grid-cols-2">
-          <div className="glass-card rounded-3xl p-6 sm:p-8">
+          <div className="scroll-reveal glass-card rounded-3xl p-6 sm:p-8">
             <p className="text-sm font-semibold uppercase tracking-[0.16em] text-secondary-300">
               Featured program
             </p>
@@ -450,7 +472,7 @@ export default function LandingPage() {
             href={content.tesda.flyerImage}
             target="_blank"
             rel="noopener noreferrer"
-            className="glass-card group overflow-hidden rounded-3xl p-2 transition-colors hover:border-secondary-400/40 sm:p-3"
+            className="scroll-reveal glass-card group overflow-hidden rounded-3xl p-2 transition-colors hover:border-secondary-400/40 sm:p-3"
             aria-label="View the TESDA CSS NC II program flyer full size"
           >
             <img
@@ -476,7 +498,7 @@ export default function LandingPage() {
             return (
               <div
                 key={index}
-                className="glass-card group rounded-3xl p-6 transition-all duration-300 hover:-translate-y-2 hover:border-secondary-400/40 hover:shadow-2xl hover:shadow-secondary-500/10"
+                className="scroll-reveal glass-card group rounded-3xl p-6 transition-all duration-300 hover:-translate-y-2 hover:border-secondary-400/40 hover:shadow-2xl hover:shadow-secondary-500/10"
               >
                 <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-secondary-400/15 text-secondary-300 transition-colors group-hover:bg-gradient-to-br group-hover:from-secondary-300 group-hover:to-secondary-500 group-hover:text-gray-900">
                   <FeatureIcon className="h-6 w-6" />
@@ -498,7 +520,7 @@ export default function LandingPage() {
 
         <div className="mt-14 grid gap-6 md:grid-cols-3">
           {content.steps.items.map((step, index) => (
-            <div key={index} className="glass-card rounded-3xl p-8">
+            <div key={index} className="scroll-reveal glass-card rounded-3xl p-8">
               <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-secondary-300 to-secondary-500 text-lg font-bold text-gray-900">
                 {index + 1}
               </div>
@@ -508,7 +530,7 @@ export default function LandingPage() {
           ))}
         </div>
 
-        <div className="mt-16 flex flex-col items-center justify-center gap-4 overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-r from-primary-700/60 to-primary-800/40 p-8 text-center shadow-xl shadow-black/10 backdrop-blur-sm sm:flex-row sm:justify-between sm:text-left">
+        <div className="scroll-reveal mt-16 flex flex-col items-center justify-center gap-4 overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-r from-primary-700/60 to-primary-800/40 p-8 text-center shadow-xl shadow-black/10 backdrop-blur-sm sm:flex-row sm:justify-between sm:text-left">
           <div className="flex items-center gap-3">
             <CheckCircle2 className="h-8 w-8 shrink-0 text-secondary-400" />
             <p className="text-lg font-semibold">{content.steps.callToAction}</p>
@@ -539,7 +561,7 @@ export default function LandingPage() {
               href={item.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="glass-card group flex flex-col rounded-3xl p-6 transition-all duration-300 hover:-translate-y-2 hover:border-secondary-400/40 hover:shadow-2xl hover:shadow-secondary-500/10 sm:p-8"
+              className="scroll-reveal glass-card group flex flex-col rounded-3xl p-6 transition-all duration-300 hover:-translate-y-2 hover:border-secondary-400/40 hover:shadow-2xl hover:shadow-secondary-500/10 sm:p-8"
             >
               <div className="mb-4 flex flex-wrap items-center gap-3">
                 <span className="rounded-full bg-secondary-400/15 px-3 py-1 text-xs font-semibold text-secondary-300">
@@ -592,7 +614,7 @@ export default function LandingPage() {
 
         <div className="mt-14 grid gap-6 lg:grid-cols-2">
           {/* Details */}
-          <div className="glass-card flex flex-col gap-5 rounded-3xl p-6 sm:p-8">
+          <div className="scroll-reveal glass-card flex flex-col gap-5 rounded-3xl p-6 sm:p-8">
             <div className="flex items-start gap-4">
               <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-secondary-400/15 text-secondary-300">
                 <Building2 className="h-5 w-5" />
@@ -644,7 +666,7 @@ export default function LandingPage() {
           </div>
 
           {/* Map */}
-          <div className="glass-card overflow-hidden rounded-3xl p-2 sm:p-3">
+          <div className="scroll-reveal glass-card overflow-hidden rounded-3xl p-2 sm:p-3">
             <iframe
               title="Colegio de Naujan location"
               src={`https://www.google.com/maps?q=${encodeURIComponent(content.contact.mapsQuery)}&output=embed`}

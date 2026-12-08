@@ -3,6 +3,7 @@ import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../../lib/AuthContext'
 import { getUserProfile, signInWithGoogle } from '../../services/authService'
 import { isStudentProfileComplete } from '../../utils/studentProfile'
+import { getUserFriendlyErrorMessage } from '../../utils/errorHandler'
 import { Input } from '../../components/common/Input'
 import { Button } from '../../components/common/Button'
 import AnimatedBackground from '../../components/common/AnimatedBackground'
@@ -76,7 +77,7 @@ export default function LoginPage() {
       await signIn(email, password)
       // Navigation will be handled by the useEffect above
     } catch (err: any) {
-      setError(err.message || 'Failed to sign in. Please check your credentials.')
+      setError(getUserFriendlyErrorMessage(err, 'Could not sign in. Please check your details and try again.'))
     } finally {
       setLoading(false)
     }
@@ -92,7 +93,7 @@ export default function LoginPage() {
     try {
       await signInWithGoogle(`${window.location.origin}/login`)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not start Google sign-in')
+      setError(getUserFriendlyErrorMessage(err, 'Could not start Google sign-in. Please try again.'))
       setGoogleLoading(false)
     }
   }
