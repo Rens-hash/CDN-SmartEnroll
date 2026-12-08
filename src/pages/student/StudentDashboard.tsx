@@ -15,9 +15,11 @@ import {
   Calendar, 
   BookOpen, 
   Clock,
-  TrendingUp
+  TrendingUp,
+  UserRound,
 } from 'lucide-react'
 import { formatFullName, formatEnrollmentStatus, formatAcademicYear } from '../../utils/format'
+import { isStudentProfileComplete } from '../../utils/studentProfile'
 
 export default function StudentDashboard() {
   const { profile, loading: profileLoading } = useProfile()
@@ -38,8 +40,10 @@ export default function StudentDashboard() {
     )
   }
 
-  const studentName = profile && 'date_of_birth' in profile
-    ? formatFullName(profile.first_name, profile.last_name, profile.middle_name)
+  const studentProfile = profile && 'student_number' in profile ? profile : null
+  const profileComplete = isStudentProfileComplete(studentProfile)
+  const studentName = studentProfile
+    ? formatFullName(studentProfile.first_name, studentProfile.last_name, studentProfile.middle_name)
     : 'Student'
 
   const getStatusBadgeVariant = (status: string) => {
@@ -64,7 +68,9 @@ export default function StudentDashboard() {
   const hasRequiredDocuments = statistics.completedRequirements === statistics.totalRequirements && statistics.totalRequirements > 0
   const hasSelectedSubjects = statistics.totalSubjects > 0
   const enrollmentFormComplete = isEnrollmentFormComplete(currentApplication)
-  const enrollmentAction = !currentApplication
+  const enrollmentAction = !profileComplete
+    ? null
+    : !currentApplication
     ? canEnroll
       ? {
           href: '/student/enroll',
@@ -101,12 +107,28 @@ export default function StudentDashboard() {
   return (
     <StudentLayout currentApplication={currentApplication}>
       {/* Welcome Section */}
-      <div className="mb-8">
-        <h2 className="text-2xl font-bold text-gray-900 mb-2">
-          Welcome back, {studentName}!
-        </h2>
-        <p className="text-gray-600">Track your enrollment progress and manage your application</p>
+      <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 className="mb-2 text-2xl font-bold text-gray-900">
+            Welcome back, {studentName}!
+          </h2>
+          <p className="text-gray-600">Track your enrollment progress and manage your application</p>
+        </div>
+        <Link to="/student/profile" className="shrink-0">
+          <Button variant="outline" icon={UserRound}>
+            {profileComplete ? 'Edit Profile' : 'Complete Profile'}
+          </Button>
+        </Link>
       </div>
+
+      {!profileComplete && (
+        <Alert
+          variant="warning"
+          title="Complete your profile before enrolling"
+          message="Add your personal information and address to continue to enrollment."
+          className="mb-6"
+        />
+      )}
 
       {/* Enrollment Period Alert */}
       {enrollmentPeriod && (
@@ -176,7 +198,7 @@ export default function StudentDashboard() {
           </div>
         </Card>
       ) : (
-        canEnroll && (
+        canEnroll && profileComplete && (
           <Card className="mb-8 bg-gradient-to-r from-primary-50 to-blue-50 border-primary-200">
             <div className="flex items-start justify-between">
               <div>
@@ -245,51 +267,53 @@ export default function StudentDashboard() {
         )}
 
         {/* Quick Actions */}
-        <Card title="Quick Actions" subtitle="Common tasks">
-          <div className="space-y-3">
-            {enrollmentAction && (
-              <Link to={enrollmentAction.href}>
+        {profileComplete && (
+          <Card title="Quick Actions" subtitle="Common tasks">
+            <div className="space-y-3">
+              {enrollmentAction && (
+                <Link to={enrollmentAction.href}>
+                  <div className="p-4 border-2 border-gray-200 rounded-lg hover:border-primary-500 hover:bg-primary-50 transition-colors cursor-pointer">
+                    <div className="flex items-start">
+                      <FileText className="w-6 h-6 text-primary-600 mr-3 flex-shrink-0" />
+                      <div>
+                        <h4 className="font-semibold text-gray-900 mb-1">
+                          {enrollmentAction.title}
+                        </h4>
+                        <p className="text-sm text-gray-600">
+                          {enrollmentAction.description}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </Link>
+              )}
+
+              <Link to="/student/requirements">
                 <div className="p-4 border-2 border-gray-200 rounded-lg hover:border-primary-500 hover:bg-primary-50 transition-colors cursor-pointer">
                   <div className="flex items-start">
-                    <FileText className="w-6 h-6 text-primary-600 mr-3 flex-shrink-0" />
+                    <Calendar className="w-6 h-6 text-primary-600 mr-3 flex-shrink-0" />
                     <div>
-                      <h4 className="font-semibold text-gray-900 mb-1">
-                        {enrollmentAction.title}
-                      </h4>
-                      <p className="text-sm text-gray-600">
-                        {enrollmentAction.description}
-                      </p>
+                      <h4 className="font-semibold text-gray-900 mb-1">Upload Requirements</h4>
+                      <p className="text-sm text-gray-600">Submit required documents</p>
                     </div>
                   </div>
                 </div>
               </Link>
-            )}
 
-            <Link to="/student/requirements">
-              <div className="p-4 border-2 border-gray-200 rounded-lg hover:border-primary-500 hover:bg-primary-50 transition-colors cursor-pointer">
-                <div className="flex items-start">
-                  <Calendar className="w-6 h-6 text-primary-600 mr-3 flex-shrink-0" />
-                  <div>
-                    <h4 className="font-semibold text-gray-900 mb-1">Upload Requirements</h4>
-                    <p className="text-sm text-gray-600">Submit required documents</p>
+              <Link to="/student/subjects">
+                <div className="p-4 border-2 border-gray-200 rounded-lg hover:border-primary-500 hover:bg-primary-50 transition-colors cursor-pointer">
+                  <div className="flex items-start">
+                    <BookOpen className="w-6 h-6 text-primary-600 mr-3 flex-shrink-0" />
+                    <div>
+                      <h4 className="font-semibold text-gray-900 mb-1">Select Subjects</h4>
+                      <p className="text-sm text-gray-600">Choose your classes and schedules</p>
+                    </div>
                   </div>
                 </div>
-              </div>
-            </Link>
-
-            <Link to="/student/subjects">
-              <div className="p-4 border-2 border-gray-200 rounded-lg hover:border-primary-500 hover:bg-primary-50 transition-colors cursor-pointer">
-                <div className="flex items-start">
-                  <BookOpen className="w-6 h-6 text-primary-600 mr-3 flex-shrink-0" />
-                  <div>
-                    <h4 className="font-semibold text-gray-900 mb-1">Select Subjects</h4>
-                    <p className="text-sm text-gray-600">Choose your classes and schedules</p>
-                  </div>
-                </div>
-              </div>
-            </Link>
-          </div>
-        </Card>
+              </Link>
+            </div>
+          </Card>
+        )}
       </div>
 
       {/* Important Notice */}

@@ -245,10 +245,10 @@ export const getUserProfile = async (userId: string, role: UserRole) => {
       .from('student_profiles')
       .select('*')
       .eq('user_id', userId)
-      .single()
+      .maybeSingle()
 
     if (error) throw error
-    return data as StudentProfile
+    return data as StudentProfile | null
   } else {
     const { data, error } = await supabase
       .from('admin_profiles')

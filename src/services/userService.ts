@@ -2,6 +2,36 @@ import { supabase } from '../lib/supabase'
 import { StudentProfile, AdminProfile } from '../types'
 import { isValidStudentNumber } from '../utils/validation'
 
+type StudentProfileDetails = {
+  first_name: string
+  middle_name: string | null
+  last_name: string
+  date_of_birth: string
+  gender: string
+  civil_status: string
+  nationality: string
+  contact_number: string
+  email: string
+  address: string
+  city: string
+  province: string
+  postal_code: string | null
+}
+
+export const saveOwnStudentProfile = async (
+  userId: string,
+  details: StudentProfileDetails
+): Promise<StudentProfile> => {
+  const { data, error } = await supabase
+    .from('student_profiles')
+    .upsert({ user_id: userId, ...details }, { onConflict: 'user_id' })
+    .select('*')
+    .single()
+
+  if (error) throw error
+  return data as StudentProfile
+}
+
 /**
  * Get student profile by user ID
  */

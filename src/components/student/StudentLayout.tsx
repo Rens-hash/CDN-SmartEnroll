@@ -16,6 +16,7 @@ import {
   Sun
 } from 'lucide-react'
 import { formatFullName } from '../../utils/format'
+import { isStudentProfileComplete } from '../../utils/studentProfile'
 import { EnrollmentApplication } from '../../types'
 import { isEnrollmentFormComplete } from '../../services/enrollmentService'
 
@@ -49,15 +50,21 @@ export const StudentLayout: React.FC<StudentLayoutProps> = ({ children, currentA
     currentApplication.status === 'for_revision' ||
     (currentApplication.status === 'in_progress' &&
       !isEnrollmentFormComplete(currentApplication))
+  const studentProfile = profile && 'student_number' in profile ? profile : null
+  const profileComplete = isStudentProfileComplete(studentProfile)
 
   const navigation = [
     { name: 'Dashboard', href: '/student/dashboard', icon: Home },
-    ...(canEditEnrollmentForm
-      ? [{ name: 'Enroll', href: '/student/enroll', icon: FileText }]
+    ...(profileComplete
+      ? [
+          ...(canEditEnrollmentForm
+            ? [{ name: 'Enroll', href: '/student/enroll', icon: FileText }]
+            : []),
+          { name: 'Requirements', href: '/student/requirements', icon: Upload },
+          { name: 'Subjects', href: '/student/subjects', icon: BookOpen },
+          { name: 'Review', href: '/student/review', icon: CheckSquare },
+        ]
       : []),
-    { name: 'Requirements', href: '/student/requirements', icon: Upload },
-    { name: 'Subjects', href: '/student/subjects', icon: BookOpen },
-    { name: 'Review', href: '/student/review', icon: CheckSquare },
   ]
 
   const isActive = (path: string) => location.pathname === path

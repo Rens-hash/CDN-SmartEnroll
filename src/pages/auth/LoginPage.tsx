@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../../lib/AuthContext'
-import { signInWithGoogle } from '../../services/authService'
+import { getUserProfile, signInWithGoogle } from '../../services/authService'
+import { isStudentProfileComplete } from '../../utils/studentProfile'
 import { Input } from '../../components/common/Input'
 import { Button } from '../../components/common/Button'
 import AnimatedBackground from '../../components/common/AnimatedBackground'
@@ -28,14 +29,38 @@ export default function LoginPage() {
     }
   }, [location])
 
-  // Redirect if already logged in
   useEffect(() => {
-    if (user && role) {
+    if (!user || !role) return
+
+    let active = true
+    const redirectByRole = async () => {
       if (role === 'student') {
-        navigate('/student/dashboard', { replace: true })
-      } else if (role === 'admin' || role === 'registrar') {
+        try {
+          const profile = await getUserProfile(user.id, role)
+          const studentProfile =
+            profile && 'student_number' in profile ? profile : null
+          if (!active) return
+
+          navigate(
+            isStudentProfileComplete(studentProfile)
+              ? '/student/dashboard'
+              : '/student/profile',
+            { replace: true }
+          )
+        } catch (profileError) {
+          console.error('Failed to check student profile before redirect:', profileError)
+          if (active) {
+            setError('Could not load your profile. Please try again.')
+          }
+        }
+      } else {
         navigate('/admin/dashboard', { replace: true })
       }
+    }
+
+    void redirectByRole()
+    return () => {
+      active = false
     }
   }, [user, role, navigate])
 

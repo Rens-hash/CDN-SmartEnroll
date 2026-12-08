@@ -15,6 +15,8 @@ import EnrollmentForm from './pages/student/EnrollmentForm'
 import RequirementsPage from './pages/student/RequirementsPage'
 import SubjectSelectionPage from './pages/student/SubjectSelectionPage'
 import EnrollmentReviewPage from './pages/student/EnrollmentReviewPage'
+import StudentProfilePage from './pages/student/StudentProfilePage'
+import { StudentProfileGuard } from './components/student/StudentProfileGuard'
 
 // Admin Pages
 import AdminDashboard from './pages/admin/AdminDashboard'
@@ -48,10 +50,20 @@ function App() {
             }
           />
           <Route
+            path="/student/profile"
+            element={
+              <ProtectedRoute allowedRoles={['student']}>
+                <StudentProfilePage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
             path="/student/enroll"
             element={
               <ProtectedRoute allowedRoles={['student']}>
-                <EnrollmentForm />
+                <StudentProfileGuard>
+                  <EnrollmentForm />
+                </StudentProfileGuard>
               </ProtectedRoute>
             }
           />
@@ -59,7 +71,9 @@ function App() {
             path="/student/requirements"
             element={
               <ProtectedRoute allowedRoles={['student']}>
-                <RequirementsPage />
+                <StudentProfileGuard>
+                  <RequirementsPage />
+                </StudentProfileGuard>
               </ProtectedRoute>
             }
           />
@@ -67,7 +81,9 @@ function App() {
             path="/student/subjects"
             element={
               <ProtectedRoute allowedRoles={['student']}>
-                <SubjectSelectionPage />
+                <StudentProfileGuard>
+                  <SubjectSelectionPage />
+                </StudentProfileGuard>
               </ProtectedRoute>
             }
           />
@@ -75,7 +91,9 @@ function App() {
             path="/student/review"
             element={
               <ProtectedRoute allowedRoles={['student']}>
-                <EnrollmentReviewPage />
+                <StudentProfileGuard>
+                  <EnrollmentReviewPage />
+                </StudentProfileGuard>
               </ProtectedRoute>
             }
           />
