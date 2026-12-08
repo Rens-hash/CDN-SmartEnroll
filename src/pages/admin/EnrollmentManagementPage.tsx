@@ -636,6 +636,10 @@ export default function EnrollmentManagementPage() {
                       </p>
                     </div>
                     <div>
+                      <label className="text-gray-600">Major</label>
+                      <p className="text-gray-900">{selectedApplication.major || 'Not provided'}</p>
+                    </div>
+                    <div>
                       <label className="text-gray-600">Year Level</label>
                       <p className="text-gray-900">{selectedApplication.year_level?.name}</p>
                     </div>
@@ -688,6 +692,48 @@ export default function EnrollmentManagementPage() {
 
                 {/* Parent/Guardian and Emergency Contacts */}
                 <div className="mb-6 border-t pt-4">
+                  <h4 className="font-semibold text-gray-900 mb-3">Additional Personal Information</h4>
+                  <div className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
+                    <div>
+                      <label className="text-gray-600">Permanent Address</label>
+                      <p className="text-gray-900">{selectedApplication.permanent_address || 'Not provided'}</p>
+                    </div>
+                    <div>
+                      <label className="text-gray-600">Religion</label>
+                      <p className="text-gray-900">{selectedApplication.religion || 'Not provided'}</p>
+                    </div>
+                    <div>
+                      <label className="text-gray-600">Place of Birth</label>
+                      <p className="text-gray-900">{selectedApplication.place_of_birth || 'Not provided'}</p>
+                    </div>
+                    <div>
+                      <label className="text-gray-600">Parents</label>
+                      <p className="text-gray-900">{selectedApplication.parents || 'Not provided'}</p>
+                    </div>
+                    <div>
+                      <label className="text-gray-600">Indigenous Group Member</label>
+                      <p className="text-gray-900">
+                        {selectedApplication.is_indigenous === null || selectedApplication.is_indigenous === undefined
+                          ? 'Not provided'
+                          : selectedApplication.is_indigenous
+                            ? `Yes - ${selectedApplication.indigenous_group || 'Group not specified'}`
+                            : 'No'}
+                      </p>
+                    </div>
+                    <div>
+                      <label className="text-gray-600">4Ps Member</label>
+                      <p className="text-gray-900">
+                        {selectedApplication.is_4ps_member === null || selectedApplication.is_4ps_member === undefined
+                          ? 'Not provided'
+                          : selectedApplication.is_4ps_member
+                            ? `Yes - ${selectedApplication.four_ps_inclusive_years || 'Years not provided'}`
+                            : 'No'}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="mb-6 border-t pt-4">
                   <h4 className="font-semibold text-gray-900 mb-3">
                     Parent / Guardian and Emergency Contacts
                   </h4>
@@ -737,6 +783,14 @@ export default function EnrollmentManagementPage() {
                     Educational Background
                   </h4>
                   <div className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
+                    <div>
+                      <label className="text-gray-600">Elementary School - Primary</label>
+                      <p className="text-gray-900">{selectedApplication.elementary_primary_school || 'Not provided'}</p>
+                    </div>
+                    <div>
+                      <label className="text-gray-600">Primary Inclusive Years</label>
+                      <p className="text-gray-900">{selectedApplication.elementary_primary_inclusive_years || 'Not provided'}</p>
+                    </div>
                     <div>
                       <label className="text-gray-600">Elementary School - Intermediate</label>
                       <p className="text-gray-900">
@@ -814,6 +868,14 @@ export default function EnrollmentManagementPage() {
                       <p className="text-gray-900">
                         {selectedApplication.previous_academic_year || 'Not provided'}
                       </p>
+                    </div>
+                    <div>
+                      <label className="text-gray-600">College Last Attended</label>
+                      <p className="text-gray-900">{selectedApplication.college_last_attended || 'Not provided'}</p>
+                    </div>
+                    <div>
+                      <label className="text-gray-600">Remarks / Honors</label>
+                      <p className="text-gray-900">{selectedApplication.remarks_honor || 'Not provided'}</p>
                     </div>
                   </div>
                 </div>

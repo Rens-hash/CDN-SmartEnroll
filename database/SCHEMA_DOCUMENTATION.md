@@ -174,6 +174,9 @@ Complete enrollment application with all student-submitted information.
 - `academic_standing` - 'regular' or 'irregular'
 - School history fields for elementary intermediate, junior high, and senior high
   school names, addresses, and inclusive years
+- Registration details including major, permanent address, religion, place of birth,
+  parents, Indigenous group membership, and 4Ps membership/inclusive years
+- Elementary primary school, college last attended, and remarks/honors
 - `status` - Application status (see enum below)
 - Previous school info (for transfers)
 - Parent/guardian info
@@ -428,6 +431,7 @@ Migrations are numbered sequentially:
 - `012_student_classification_and_academic_standing.sql` - Store profile classification and enrollment standing
 - `013_student_id_availability_check.sql` - Check student ID availability without exposing other student profiles
 - `014_student_educational_history.sql` - Save school history in enrollment applications
+- `015_registration_form_details.sql` - Save remaining registration form details
 - Future migrations follow pattern: `00X_description.sql`
 
 Always test migrations in development before production!

@@ -54,6 +54,7 @@ export type EnrollmentFormData = {
   semesterId: string
   programId: string
   yearLevelId: string
+  major?: string
   previousSchool?: string
   previousCourse?: string
   previousStudentNumber?: string
@@ -65,12 +66,24 @@ export type EnrollmentFormData = {
   parentGuardianAddress: string
   emergencyContactName: string
   emergencyContactNumber: string
+  permanentAddress?: string
+  religion?: string
+  placeOfBirth?: string
+  parents?: string
+  indigenousMembership: '' | 'yes' | 'no'
+  indigenousGroup?: string
+  fourPsMembership: '' | 'yes' | 'no'
+  fourPsInclusiveYears?: string
   
   // Step 4: Educational Background
   previousSchoolName?: string
   previousSchoolAddress?: string
   lastYearLevel?: string
   previousAcademicYear?: string
+  elementaryPrimarySchool?: string
+  elementaryPrimaryInclusiveYears?: string
+  collegeLastAttended?: string
+  remarksHonor?: string
   elementaryIntermediateSchool?: string
   elementaryIntermediateAddress?: string
   elementaryIntermediateInclusiveYears?: string
@@ -127,6 +140,8 @@ export default function EnrollmentForm() {
     semesterId: '',
     programId: '',
     yearLevelId: '',
+    indigenousMembership: '',
+    fourPsMembership: '',
     parentGuardianName: '',
     parentGuardianRelationship: '',
     parentGuardianContact: '',
@@ -174,6 +189,7 @@ export default function EnrollmentForm() {
             semesterId: currentApplication.semester_id,
             programId: currentApplication.program_id,
             yearLevelId: currentApplication.year_level_id,
+            major: currentApplication.major || undefined,
             previousSchool: currentApplication.previous_school || undefined,
             previousCourse: currentApplication.previous_course || undefined,
             previousStudentNumber: currentApplication.previous_student_number || undefined,
@@ -183,10 +199,29 @@ export default function EnrollmentForm() {
             parentGuardianAddress: currentApplication.parent_guardian_address,
             emergencyContactName: currentApplication.emergency_contact_name,
             emergencyContactNumber: currentApplication.emergency_contact_number,
+            permanentAddress: currentApplication.permanent_address || undefined,
+            religion: currentApplication.religion || undefined,
+            placeOfBirth: currentApplication.place_of_birth || undefined,
+            parents: currentApplication.parents || undefined,
+            indigenousMembership: currentApplication.is_indigenous === null ||
+              currentApplication.is_indigenous === undefined
+              ? ''
+              : currentApplication.is_indigenous ? 'yes' : 'no',
+            indigenousGroup: currentApplication.indigenous_group || undefined,
+            fourPsMembership: currentApplication.is_4ps_member === null ||
+              currentApplication.is_4ps_member === undefined
+              ? ''
+              : currentApplication.is_4ps_member ? 'yes' : 'no',
+            fourPsInclusiveYears: currentApplication.four_ps_inclusive_years || undefined,
             previousSchoolName: currentApplication.previous_school_name || undefined,
             previousSchoolAddress: currentApplication.previous_school_address || undefined,
             lastYearLevel: currentApplication.last_year_level || undefined,
             previousAcademicYear: currentApplication.previous_academic_year || undefined,
+            elementaryPrimarySchool: currentApplication.elementary_primary_school || undefined,
+            elementaryPrimaryInclusiveYears:
+              currentApplication.elementary_primary_inclusive_years || undefined,
+            collegeLastAttended: currentApplication.college_last_attended || undefined,
+            remarksHonor: currentApplication.remarks_honor || undefined,
             elementaryIntermediateSchool:
               currentApplication.elementary_intermediate_school || undefined,
             elementaryIntermediateAddress:
@@ -266,7 +301,7 @@ export default function EnrollmentForm() {
     if (!validateStep(currentStep)) {
       setError(
         currentStep === 4
-          ? 'For each school you provide, complete the school name, address, and inclusive years.'
+          ? 'For each school record you provide, complete all of its fields.'
           : 'Please fill in all required fields correctly.'
       )
       return
@@ -353,6 +388,10 @@ export default function EnrollmentForm() {
         )
       case 3:
         return !!(
+          formData.indigenousMembership &&
+          formData.fourPsMembership &&
+          (formData.indigenousMembership !== 'yes' || formData.indigenousGroup?.trim()) &&
+          (formData.fourPsMembership !== 'yes' || formData.fourPsInclusiveYears?.trim()) &&
           formData.parentGuardianName &&
           formData.parentGuardianRelationship &&
           formData.parentGuardianContact &&
@@ -362,6 +401,10 @@ export default function EnrollmentForm() {
         )
       case 4:
         return [
+          [
+            formData.elementaryPrimarySchool,
+            formData.elementaryPrimaryInclusiveYears,
+          ],
           [
             formData.elementaryIntermediateSchool,
             formData.elementaryIntermediateAddress,
@@ -403,6 +446,7 @@ export default function EnrollmentForm() {
         semester_id: formData.semesterId,
         program_id: formData.programId,
         year_level_id: formData.yearLevelId,
+        major: formData.major,
         previous_school: formData.previousSchool,
         previous_course: formData.previousCourse,
         previous_student_number: formData.previousStudentNumber,
@@ -412,10 +456,30 @@ export default function EnrollmentForm() {
         parent_guardian_address: formData.parentGuardianAddress,
         emergency_contact_name: formData.emergencyContactName,
         emergency_contact_number: formData.emergencyContactNumber,
+        permanent_address: formData.permanentAddress,
+        religion: formData.religion,
+        place_of_birth: formData.placeOfBirth,
+        parents: formData.parents,
+        is_indigenous: formData.indigenousMembership === ''
+          ? null
+          : formData.indigenousMembership === 'yes',
+        indigenous_group: formData.indigenousMembership === 'yes'
+          ? formData.indigenousGroup
+          : null,
+        is_4ps_member: formData.fourPsMembership === ''
+          ? null
+          : formData.fourPsMembership === 'yes',
+        four_ps_inclusive_years: formData.fourPsMembership === 'yes'
+          ? formData.fourPsInclusiveYears
+          : null,
         previous_school_name: formData.previousSchoolName,
         previous_school_address: formData.previousSchoolAddress,
         last_year_level: formData.lastYearLevel,
         previous_academic_year: formData.previousAcademicYear,
+        elementary_primary_school: formData.elementaryPrimarySchool,
+        elementary_primary_inclusive_years: formData.elementaryPrimaryInclusiveYears,
+        college_last_attended: formData.collegeLastAttended,
+        remarks_honor: formData.remarksHonor,
         elementary_intermediate_school: formData.elementaryIntermediateSchool,
         elementary_intermediate_address: formData.elementaryIntermediateAddress,
         elementary_intermediate_inclusive_years:
@@ -544,7 +608,7 @@ export default function EnrollmentForm() {
           <div className="mt-2 grid grid-cols-4 gap-1 text-center">
             <span className="text-[10px] leading-tight text-gray-600 sm:text-xs">Student Info</span>
             <span className="text-[10px] leading-tight text-gray-600 sm:text-xs">Academic Info</span>
-            <span className="text-[10px] leading-tight text-gray-600 sm:text-xs">Parent/Guardian</span>
+            <span className="text-[10px] leading-tight text-gray-600 sm:text-xs">Personal / Family</span>
             <span className="text-[10px] leading-tight text-gray-600 sm:text-xs">Background</span>
           </div>
         </div>

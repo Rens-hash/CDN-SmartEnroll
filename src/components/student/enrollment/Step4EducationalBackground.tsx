@@ -23,6 +23,27 @@ export const Step4EducationalBackground: React.FC<Step4Props> = ({ formData, upd
       
       <div className="space-y-4">
         <div className="space-y-6">
+          <div className="rounded-lg border border-gray-200 p-4">
+            <h5 className="font-medium text-gray-900 mb-3">Elementary School - Primary</h5>
+            <div className="grid gap-4 md:grid-cols-2">
+              <Input
+                label="School Name"
+                value={formData.elementaryPrimarySchool || ''}
+                onChange={(event) =>
+                  updateFormData({ elementaryPrimarySchool: event.target.value })
+                }
+              />
+              <Input
+                label="Inclusive Years"
+                value={formData.elementaryPrimaryInclusiveYears || ''}
+                onChange={(event) =>
+                  updateFormData({ elementaryPrimaryInclusiveYears: event.target.value })
+                }
+                placeholder="e.g., 2010-2016"
+              />
+            </div>
+          </div>
+
           <div>
             <h4 className="font-medium text-gray-900 mb-2">School History</h4>
             <p className="text-sm text-gray-600 mb-4">
@@ -59,6 +80,21 @@ export const Step4EducationalBackground: React.FC<Step4Props> = ({ formData, upd
               />
             </div>
           </div>
+
+          <div className="rounded-lg border border-gray-200 p-4">
+            <h5 className="font-medium text-gray-900 mb-3">College Last Attended</h5>
+            <Input
+              label="College / Institution"
+              value={formData.collegeLastAttended || ''}
+              onChange={(event) => updateFormData({ collegeLastAttended: event.target.value })}
+            />
+          </div>
+
+          <Input
+            label="Remarks / Honors"
+            value={formData.remarksHonor || ''}
+            onChange={(event) => updateFormData({ remarksHonor: event.target.value })}
+          />
 
           <div className="rounded-lg border border-gray-200 p-4">
             <h5 className="font-medium text-gray-900 mb-3">Junior High School</h5>

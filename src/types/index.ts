@@ -224,6 +224,7 @@ export interface EnrollmentApplication {
   semester_id: string
   program_id: string
   year_level_id: string
+  major?: string | null
   student_classification: StudentClassification
   academic_standing: AcademicStanding | null
   status: EnrollmentStatus
@@ -236,10 +237,22 @@ export interface EnrollmentApplication {
   parent_guardian_address: string
   emergency_contact_name: string
   emergency_contact_number: string
+  permanent_address?: string | null
+  religion?: string | null
+  place_of_birth?: string | null
+  parents?: string | null
+  is_indigenous?: boolean | null
+  indigenous_group?: string | null
+  is_4ps_member?: boolean | null
+  four_ps_inclusive_years?: string | null
   previous_school_name?: string
   previous_school_address?: string
   last_year_level?: string
   previous_academic_year?: string
+  elementary_primary_school?: string | null
+  elementary_primary_inclusive_years?: string | null
+  college_last_attended?: string | null
+  remarks_honor?: string | null
   elementary_intermediate_school?: string | null
   elementary_intermediate_address?: string | null
   elementary_intermediate_inclusive_years?: string | null

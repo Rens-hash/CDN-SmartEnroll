@@ -30,6 +30,8 @@ import {
 } from 'lucide-react'
 import { formatFullName, formatDate } from '../../utils/format'
 import { printStudentInformationForm } from '../../services/reportService'
+import { getEnrolledSubjects } from '../../services/scheduleService'
+import { ClassSchedule } from '../../types'
 
 export default function StudentManagementPage() {
 
@@ -104,11 +106,21 @@ export default function StudentManagementPage() {
     }
   }
 
-  const handlePrintStudentForm = () => {
+  const handlePrintStudentForm = async () => {
     if (!selectedStudent) return
 
     try {
-      printStudentInformationForm(selectedStudent, studentEnrollments[0], 'Registrar Copy')
+      const enrollment = studentEnrollments[0]
+      const subjects = enrollment ? await getEnrolledSubjects(enrollment.id) : []
+      const schedules = subjects
+        .map((item: { class_schedule: ClassSchedule | null }) => item.class_schedule)
+        .filter((schedule): schedule is ClassSchedule => Boolean(schedule))
+      printStudentInformationForm(
+        selectedStudent,
+        enrollment,
+        'Guidance Office Copy',
+        schedules
+      )
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to print student information')
     }

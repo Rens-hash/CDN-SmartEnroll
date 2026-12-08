@@ -18,12 +18,25 @@ type NewEnrollmentApplication = Omit<
     | 'year_level_id'
     | 'student_classification'
     | 'academic_standing'
+    | 'major'
     | 'parent_guardian_name'
     | 'parent_guardian_relationship'
     | 'parent_guardian_contact'
     | 'parent_guardian_address'
     | 'emergency_contact_name'
     | 'emergency_contact_number'
+    | 'permanent_address'
+    | 'religion'
+    | 'place_of_birth'
+    | 'parents'
+    | 'is_indigenous'
+    | 'indigenous_group'
+    | 'is_4ps_member'
+    | 'four_ps_inclusive_years'
+    | 'elementary_primary_school'
+    | 'elementary_primary_inclusive_years'
+    | 'college_last_attended'
+    | 'remarks_honor'
   >,
   'academic_standing'
 > & {
@@ -70,6 +83,12 @@ export const isEnrollmentFormComplete = (
     application.emergency_contact_name,
     application.emergency_contact_number,
   ].every(value => typeof value === 'string' && value.trim().length > 0)
+    && application.is_indigenous !== null
+    && application.is_indigenous !== undefined
+    && application.is_4ps_member !== null
+    && application.is_4ps_member !== undefined
+    && (!application.is_indigenous || Boolean(application.indigenous_group?.trim()))
+    && (!application.is_4ps_member || Boolean(application.four_ps_inclusive_years?.trim()))
 }
 
 /**

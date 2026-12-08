@@ -125,6 +125,14 @@ export const Step2AcademicInfo: React.FC<Step2Props> = ({ formData, updateFormDa
           }))}
         />
 
+        <Input
+          label="Major"
+          value={formData.major || ''}
+          onChange={(e) => updateFormData({ major: e.target.value })}
+          placeholder="If applicable"
+          helperText="Leave blank if your program does not have a major."
+        />
+
         {/* Year Level */}
         <Select
           label="Year Level"

@@ -11,13 +11,100 @@ interface Step3Props {
 export const Step3ParentGuardianInfo: React.FC<Step3Props> = ({ formData, updateFormData }) => {
   return (
     <div>
-      <h3 className="text-xl font-semibold text-gray-900 mb-6">Parent / Guardian Information</h3>
+      <h3 className="text-xl font-semibold text-gray-900 mb-6">Personal and Family Information</h3>
       
       <div className="space-y-6">
-        {/* Parent/Guardian Section */}
         <div>
-          <h4 className="font-medium text-gray-900 mb-4">Parent or Guardian</h4>
-          
+          <h4 className="font-medium text-gray-900 mb-4">Additional Personal Information</h4>
+          <div className="space-y-4">
+            <Input
+              label="Permanent Address"
+              value={formData.permanentAddress || ''}
+              onChange={(e) => updateFormData({ permanentAddress: e.target.value })}
+              placeholder="Permanent home address"
+            />
+            <div className="grid gap-4 md:grid-cols-2">
+              <Input
+                label="Religion"
+                value={formData.religion || ''}
+                onChange={(e) => updateFormData({ religion: e.target.value })}
+              />
+              <Input
+                label="Place of Birth"
+                value={formData.placeOfBirth || ''}
+                onChange={(e) => updateFormData({ placeOfBirth: e.target.value })}
+              />
+            </div>
+            <Input
+              label="Parents"
+              value={formData.parents || ''}
+              onChange={(e) => updateFormData({ parents: e.target.value })}
+              placeholder="Parent names"
+              helperText="You may provide both parents' names."
+            />
+          </div>
+        </div>
+
+        <div className="border-t pt-6">
+          <h4 className="font-medium text-gray-900 mb-4">Community and Assistance Programs</h4>
+          <div className="space-y-4">
+            <Select
+              label="Are you a member of an Indigenous group?"
+              value={formData.indigenousMembership}
+              onChange={(e) => {
+                const value = e.target.value as '' | 'yes' | 'no'
+                updateFormData({
+                  indigenousMembership: value,
+                  indigenousGroup: value === 'yes' ? formData.indigenousGroup : '',
+                })
+              }}
+              required
+              options={[
+                { value: 'yes', label: 'Yes' },
+                { value: 'no', label: 'No' },
+              ]}
+            />
+            {formData.indigenousMembership === 'yes' && (
+              <Input
+                label="Indigenous Group"
+                value={formData.indigenousGroup || ''}
+                onChange={(e) => updateFormData({ indigenousGroup: e.target.value })}
+                required
+                placeholder="Name of Indigenous group"
+              />
+            )}
+
+            <Select
+              label="Are you a member of the Pantawid Pamilyang Pilipino Program (4Ps)?"
+              value={formData.fourPsMembership}
+              onChange={(e) => {
+                const value = e.target.value as '' | 'yes' | 'no'
+                updateFormData({
+                  fourPsMembership: value,
+                  fourPsInclusiveYears: value === 'yes' ? formData.fourPsInclusiveYears : '',
+                })
+              }}
+              required
+              options={[
+                { value: 'yes', label: 'Yes' },
+                { value: 'no', label: 'No' },
+              ]}
+            />
+            {formData.fourPsMembership === 'yes' && (
+              <Input
+                label="4Ps Inclusive Years"
+                value={formData.fourPsInclusiveYears || ''}
+                onChange={(e) => updateFormData({ fourPsInclusiveYears: e.target.value })}
+                required
+                placeholder="e.g., 2018-2024"
+              />
+            )}
+          </div>
+        </div>
+
+        <div className="border-t pt-6">
+          <h4 className="font-medium text-gray-900 mb-4">Parent or Guardian Contact</h4>
+
           <div className="space-y-4">
             <Input
               label="Parent / Guardian Name"

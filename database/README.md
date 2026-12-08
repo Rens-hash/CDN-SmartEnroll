@@ -20,7 +20,8 @@ database/
 │   ├── 011_fix_academic_years_and_reference_numbers.sql # Keeps active years and submission references unique
 │   ├── 012_student_classification_and_academic_standing.sql # Stores profile classification and enrollment standing
 │   ├── 013_student_id_availability_check.sql # Checks entered IDs without exposing other profiles
-│   └── 014_student_educational_history.sql # Stores school history from enrollment form
+│   ├── 014_student_educational_history.sql # Stores school history from enrollment form
+│   └── 015_registration_form_details.sql # Adds the remaining registration form details
 ├── seeds/
 │   ├── 001_base_data.sql           # Base data (semesters, programs, etc.)
 │   └── 002_admin_user.sql          # Local admin and registrar accounts
@@ -53,7 +54,7 @@ Do not use these passwords on a shared or production project.
 ### Hosted Supabase
 
 1. **Read** [`SETUP_GUIDE.md`](./SETUP_GUIDE.md) for complete setup instructions
-2. **Run** migrations in order (001 through 014)
+2. **Run** migrations in order (001 through 015)
 3. **Seed** base data (001_base_data.sql)
 4. **Create** admin and registrar Auth users with secure, unique passwords
 
@@ -162,6 +163,9 @@ database/migrations/013_student_id_availability_check.sql
 
 # 14. Store elementary, junior high, and senior high school history
 database/migrations/014_student_educational_history.sql
+
+# 15. Store additional details from the registration form
+database/migrations/015_registration_form_details.sql
 ```
 
 ### Google student registration

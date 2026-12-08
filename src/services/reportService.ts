@@ -314,6 +314,17 @@ export const printReport = (reportHtml: string, title: string) => {
             .student-form th, .student-form td { padding: 6px; vertical-align: top; }
             .student-form th { width: 18%; }
             .student-form .section-title { text-align: left; background: #e5e7eb; }
+            .registration-page, .student-information-page { font-size: 10px; }
+            .registration-page { page-break-after: always; break-after: page; }
+            .form-meta { display: flex; justify-content: space-between; font-size: 10px; }
+            .registration-page h2 { margin: 14px 0 4px; text-align: center; }
+            .copy-label { margin: 0 0 12px; text-align: center; font-weight: bold; }
+            .registration-details th, .registration-details td,
+            .course-table th, .course-table td { padding: 6px; }
+            .course-table { font-size: 9px; }
+            .approval-row { display: flex; justify-content: space-between; margin-top: 40px; }
+            .approval-row > div { width: 45%; text-align: center; }
+            .approval-line { border-top: 1px solid #111827; margin-top: 40px; padding-top: 5px; }
             .print-note { margin-top: 8px; color: #6b7280; font-size: 9px; }
             .declaration { margin-top: 16px; font-size: 10px; }
             .signature-row { display: flex; justify-content: space-between; gap: 32px; margin-top: 36px; }
@@ -368,6 +379,7 @@ type PrintableEnrollment = {
   status?: string | null
   student_classification?: string | null
   academic_standing?: string | null
+  major?: string | null
   program?: { name?: string | null; code?: string | null } | null
   year_level?: { name?: string | null } | null
   semester?: { name?: string | null } | null
@@ -376,10 +388,20 @@ type PrintableEnrollment = {
   parent_guardian_relationship?: string | null
   parent_guardian_contact?: string | null
   parent_guardian_address?: string | null
+  permanent_address?: string | null
+  religion?: string | null
+  place_of_birth?: string | null
+  parents?: string | null
+  is_indigenous?: boolean | null
+  indigenous_group?: string | null
+  is_4ps_member?: boolean | null
+  four_ps_inclusive_years?: string | null
   previous_school?: string | null
   previous_school_name?: string | null
   last_year_level?: string | null
   previous_academic_year?: string | null
+  elementary_primary_school?: string | null
+  elementary_primary_inclusive_years?: string | null
   elementary_intermediate_school?: string | null
   elementary_intermediate_address?: string | null
   elementary_intermediate_inclusive_years?: string | null
@@ -389,9 +411,19 @@ type PrintableEnrollment = {
   senior_high_school?: string | null
   senior_high_address?: string | null
   senior_high_inclusive_years?: string | null
+  college_last_attended?: string | null
+  remarks_honor?: string | null
 }
 
-type StudentPrintCopy = 'Student Copy' | 'Registrar Copy'
+type StudentPrintCopy = 'Student Copy' | 'Guidance Office Copy'
+
+type PrintableSchedule = {
+  day_of_week?: string | null
+  start_time?: string | null
+  end_time?: string | null
+  subject?: { code?: string | null; description?: string | null; total_units?: number | null } | null
+  classroom?: { room_code?: string | null; building?: string | null } | null
+}
 
 const escapePrintValue = (value: string) =>
   value.replace(/[&<>"']/g, (character) => {
@@ -408,7 +440,8 @@ const escapePrintValue = (value: string) =>
 export const printStudentInformationForm = (
   student: PrintableStudentProfile,
   enrollment: PrintableEnrollment | null | undefined,
-  copy: StudentPrintCopy
+  copy: StudentPrintCopy,
+  schedules: PrintableSchedule[] = []
 ) => {
   const fullName = [
     student.first_name,
@@ -435,6 +468,21 @@ export const printStudentInformationForm = (
   ].filter(Boolean).join(' / ')
   const email = student.email || student.users?.email
   const phone = student.contact_number
+  const scheduleRows = schedules.length
+    ? schedules.map((schedule) => {
+        const room = [schedule.classroom?.room_code, schedule.classroom?.building]
+          .filter(Boolean)
+          .join(' - ')
+        return `<tr>
+          <td>${escapePrintValue(schedule.subject?.code || '')}</td>
+          <td>${escapePrintValue(schedule.subject?.description || '')}</td>
+          <td>${escapePrintValue(schedule.day_of_week || '')}</td>
+          <td>${escapePrintValue([schedule.start_time, schedule.end_time].filter(Boolean).join(' - '))}</td>
+          <td>${escapePrintValue(room)}</td>
+          <td>${schedule.subject?.total_units ?? ''}</td>
+        </tr>`
+      }).join('')
+    : Array.from({ length: 5 }, () => '<tr><td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td></tr>').join('')
 
   const field = (label: string, value: string | number | null | undefined, colSpan = 1) => {
     const text = value === null || value === undefined ? '' : String(value).trim()
@@ -444,54 +492,71 @@ export const printStudentInformationForm = (
     `<tr><th colspan="4" class="section-title">${title}</th></tr>`
 
   const reportHtml = `
-    <table class="student-form">
-      <tbody>
-        ${section('Student and Academic Information')}
-        <tr>${field('Name', fullName, 3)}</tr>
-        <tr>${field('Student No.', student.student_number)}${field('Sex', student.gender)}</tr>
-        <tr>${field('Course / Program', program, 3)}</tr>
-        <tr>${field('Year Level', enrollment?.year_level?.name)}${field('Semester', enrollment?.semester?.name)}</tr>
-        <tr>${field('Classification', enrollment?.student_classification ? formatStudentClassification(enrollment.student_classification) : '')}${field('Academic Standing', enrollment?.academic_standing)}</tr>
-        <tr>${field('Major', '', 3)}</tr>
-        <tr>${field('Academic Year', academicYear)}${field('Reference No.', enrollment?.reference_number)}</tr>
-        <tr>${field('Status', enrollment?.status, 3)}</tr>
+    <section class="registration-page">
+      <div class="form-meta"><span>Reference No.: ${escapePrintValue(enrollment?.reference_number || '')}</span><span>CDN Form Reg. 001</span></div>
+      <h2>STUDENT REGISTRATION FORM</h2>
+      <p class="copy-label">${escapePrintValue(copy)}</p>
+      <table class="registration-details">
+        <tbody>
+          <tr>${field('Name', fullName, 3)}</tr>
+          <tr>${field('Student No.', student.student_number)}${field('Course', program)}</tr>
+          <tr>${field('Major', enrollment?.major)}${field('Year', enrollment?.year_level?.name)}</tr>
+          <tr>${field('Semester', enrollment?.semester?.name)}${field('Academic Year', academicYear)}</tr>
+        </tbody>
+      </table>
+      <table class="course-table">
+        <thead><tr><th>Course Code</th><th>Course Title</th><th>Day</th><th>Time</th><th>Room</th><th>Units</th></tr></thead>
+        <tbody>${scheduleRows}</tbody>
+      </table>
+      <div class="approval-row">
+        <div><strong>Recommending Approval</strong><div class="approval-line">Registrar</div></div>
+        <div><strong>Approved</strong><div class="approval-line">College Dean</div></div>
+      </div>
+    </section>
 
-        ${section('Personal Information')}
-        <tr>${field('Present Address', presentAddress, 3)}</tr>
-        <tr>${field('Permanent Address', '', 3)}</tr>
-        <tr>${field('Nationality', student.nationality)}${field('Religion', '')}</tr>
-        <tr>${field('Civil Status', student.civil_status)}${field('Mobile No.', phone)}</tr>
-        <tr>${field('Date of Birth', student.date_of_birth ? formatDate(student.date_of_birth) : '')}${field('Email', email)}</tr>
-        <tr>${field('Place of Birth', '', 3)}</tr>
-        <tr>${field('Parents', '', 3)}</tr>
-        <tr>${field('Parent/Guardian on record', enrollment?.parent_guardian_name, 3)}</tr>
-        <tr>${field('Relationship', enrollment?.parent_guardian_relationship)}${field('Guardian Mobile No.', enrollment?.parent_guardian_contact)}</tr>
-        <tr>${field('Parent/Guardian Address', enrollment?.parent_guardian_address, 3)}</tr>
-        <tr>${field('Indigenous Group (if yes, specify)', '', 3)}</tr>
-        <tr>${field('Pantawid Pamilyang Pilipino Program member?', '', 3)}</tr>
+    <section class="student-information-page">
+      <div class="form-meta"><span>STUDENT INFORMATION FORM</span><span>${escapePrintValue(copy)}</span></div>
+      <table class="student-form">
+        <tbody>
+          ${section('Student and Academic Information')}
+          <tr>${field('Name', fullName, 3)}</tr>
+          <tr>${field('Student No.', student.student_number)}${field('Course', program)}</tr>
+          <tr>${field('Major', enrollment?.major)}${field('Sex', student.gender)}</tr>
+          <tr>${field('Year Level', enrollment?.year_level?.name)}${field('Semester', enrollment?.semester?.name)}</tr>
+          <tr>${field('Academic Year', academicYear)}${field('Academic Standing', enrollment?.academic_standing)}</tr>
+          <tr>${field('Classification', enrollment?.student_classification ? formatStudentClassification(enrollment.student_classification) : '')}${field('Reference No.', enrollment?.reference_number)}</tr>
 
-        ${section('Educational Background')}
-        <tr>${field('Elementary School - Primary', '')}${field('Inclusive Years', '')}</tr>
-        <tr>${field('Elementary School - Intermediate', enrollment?.elementary_intermediate_school)}${field('Inclusive Years', enrollment?.elementary_intermediate_inclusive_years)}</tr>
-        <tr>${field('Elementary School Address', enrollment?.elementary_intermediate_address, 3)}</tr>
-        <tr>${field('Junior High School Where Graduated', enrollment?.junior_high_school)}${field('Inclusive Years', enrollment?.junior_high_inclusive_years)}</tr>
-        <tr>${field('Junior High School Address', enrollment?.junior_high_address, 3)}</tr>
-        <tr>${field('Senior High School Where Graduated', enrollment?.senior_high_school)}${field('Inclusive Years', enrollment?.senior_high_inclusive_years)}</tr>
-        <tr>${field('Senior High School Address', enrollment?.senior_high_address, 3)}</tr>
-        <tr>${field('College Last Attended', '')}${field('Inclusive Years', '')}</tr>
-        <tr>${field('Previous School / Institution on file', previousSchool, 3)}</tr>
-        <tr>${field('Last Year Level / Study Period on file', previousStudyPeriod, 3)}</tr>
-        <tr>${field('Remarks / Honor', '', 3)}</tr>
-      </tbody>
-    </table>
-    <p class="print-note">Fields not currently recorded in SMART ENROLL are left blank for completion by hand.</p>
-    <div class="declaration">
-      <strong>Student Declaration:</strong> I certify that the information on this form is accurate and consent to its official use for enrollment processing.
-    </div>
-    <div class="signature-row">
-      <div class="signature-line">Student Signature</div>
-      <div class="signature-line">Date</div>
-    </div>
+          ${section('Personal Information')}
+          <tr>${field('Present Address', presentAddress, 3)}</tr>
+          <tr>${field('Permanent Address', enrollment?.permanent_address, 3)}</tr>
+          <tr>${field('Nationality', student.nationality)}${field('Religion', enrollment?.religion)}</tr>
+          <tr>${field('Mobile No.', phone)}${field('Civil Status', student.civil_status)}</tr>
+          <tr>${field('Email', email)}${field('Date of Birth', student.date_of_birth ? formatDate(student.date_of_birth) : '')}</tr>
+          <tr>${field('Place of Birth', enrollment?.place_of_birth, 3)}</tr>
+          <tr>${field('Parents', enrollment?.parents, 3)}</tr>
+          <tr>${field('Guardian', enrollment?.parent_guardian_name)}${field('Guardian Mobile No.', enrollment?.parent_guardian_contact)}</tr>
+          <tr>${field('Indigenous Group Member?', enrollment?.is_indigenous === null || enrollment?.is_indigenous === undefined ? '' : enrollment.is_indigenous ? 'Yes' : 'No')}${field('If yes, specify group', enrollment?.indigenous_group)}</tr>
+          <tr>${field('4Ps Member?', enrollment?.is_4ps_member === null || enrollment?.is_4ps_member === undefined ? '' : enrollment.is_4ps_member ? 'Yes' : 'No')}${field('4Ps Inclusive Years', enrollment?.four_ps_inclusive_years)}</tr>
+
+          ${section('Educational Background')}
+          <tr>${field('Elementary School - Primary', enrollment?.elementary_primary_school)}${field('Inclusive Years', enrollment?.elementary_primary_inclusive_years)}</tr>
+          <tr>${field('Elementary School - Intermediate', enrollment?.elementary_intermediate_school)}${field('Inclusive Years', enrollment?.elementary_intermediate_inclusive_years)}</tr>
+          <tr>${field('Elementary School Address', enrollment?.elementary_intermediate_address, 3)}</tr>
+          <tr>${field('Junior High School Where Graduated', enrollment?.junior_high_school, 3)}</tr>
+          <tr>${field('Junior High Inclusive Years', enrollment?.junior_high_inclusive_years, 3)}</tr>
+          <tr>${field('Junior High School Address', enrollment?.junior_high_address, 3)}</tr>
+          <tr>${field('Senior High School Where Graduated', enrollment?.senior_high_school, 3)}</tr>
+          <tr>${field('Senior High Inclusive Years', enrollment?.senior_high_inclusive_years, 3)}</tr>
+          <tr>${field('Senior High School Address', enrollment?.senior_high_address, 3)}</tr>
+          <tr>${field('College Last Attended', enrollment?.college_last_attended, 3)}</tr>
+          <tr>${field('Previous School / Institution', previousSchool, 3)}</tr>
+          <tr>${field('Last Year Level / Study Period', previousStudyPeriod, 3)}</tr>
+          <tr>${field('Remarks / Honor', enrollment?.remarks_honor, 3)}</tr>
+        </tbody>
+      </table>
+      <p class="declaration"><strong>Student's Pledge:</strong> I certify that the information and documents I have provided are accurate and authentic. I agree to follow the institution's rules and consent to lawful processing of my personal information for enrollment purposes.</p>
+      <div class="signature-row"><div class="signature-line">Student's Signature</div><div class="signature-line">Date</div></div>
+    </section>
   `
 
   printReport(reportHtml, `Student Information Form - ${copy}`)

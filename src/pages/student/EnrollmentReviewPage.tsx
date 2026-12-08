@@ -141,7 +141,12 @@ export default function EnrollmentReviewPage() {
     }
 
     try {
-      printStudentInformationForm(profile, currentApplication, 'Student Copy')
+      printStudentInformationForm(
+        profile,
+        currentApplication,
+        'Student Copy',
+        enrolledSchedules
+      )
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to print student information')
     }
@@ -181,6 +186,8 @@ export default function EnrollmentReviewPage() {
   )
   const hasEducationalBackground = [
     currentApplication.previous_school,
+    currentApplication.elementary_primary_school,
+    currentApplication.elementary_primary_inclusive_years,
     currentApplication.previous_school_name,
     currentApplication.previous_school_address,
     currentApplication.last_year_level,
@@ -194,6 +201,8 @@ export default function EnrollmentReviewPage() {
     currentApplication.senior_high_school,
     currentApplication.senior_high_address,
     currentApplication.senior_high_inclusive_years,
+    currentApplication.college_last_attended,
+    currentApplication.remarks_honor,
   ].some((value) => Boolean(value?.trim()))
 
   return (
@@ -224,7 +233,6 @@ export default function EnrollmentReviewPage() {
             className="mb-6"
           />
         )}
-
         {/* Application Status */}
         {currentApplication.status === 'submitted' && (
           <Alert
@@ -371,6 +379,10 @@ export default function EnrollmentReviewPage() {
               <p className="text-gray-900">{currentApplication.program?.name}</p>
             </div>
             <div>
+              <label className="text-sm font-medium text-gray-700 mb-1">Major</label>
+              <p className="text-gray-900">{currentApplication.major || 'Not provided'}</p>
+            </div>
+            <div>
               <label className="text-sm font-medium text-gray-700 mb-1">
                 Year Level
               </label>
@@ -394,7 +406,7 @@ export default function EnrollmentReviewPage() {
         {/* Parent/Guardian Information */}
         {currentApplication.parent_guardian_name && (
           <Card
-            title="Parent/Guardian Information"
+            title="Personal and Family Information"
             className="mb-6"
             action={canEditApplication ? (
               <Button
@@ -408,6 +420,42 @@ export default function EnrollmentReviewPage() {
             ) : undefined}
           >
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <label className="text-sm font-medium text-gray-700 mb-1">Permanent Address</label>
+                <p className="text-gray-900">{currentApplication.permanent_address || 'Not provided'}</p>
+              </div>
+              <div>
+                <label className="text-sm font-medium text-gray-700 mb-1">Religion</label>
+                <p className="text-gray-900">{currentApplication.religion || 'Not provided'}</p>
+              </div>
+              <div>
+                <label className="text-sm font-medium text-gray-700 mb-1">Place of Birth</label>
+                <p className="text-gray-900">{currentApplication.place_of_birth || 'Not provided'}</p>
+              </div>
+              <div>
+                <label className="text-sm font-medium text-gray-700 mb-1">Parents</label>
+                <p className="text-gray-900">{currentApplication.parents || 'Not provided'}</p>
+              </div>
+              <div>
+                <label className="text-sm font-medium text-gray-700 mb-1">Indigenous Group Member</label>
+                <p className="text-gray-900">
+                  {currentApplication.is_indigenous === null || currentApplication.is_indigenous === undefined
+                    ? 'Not provided'
+                    : currentApplication.is_indigenous
+                      ? `Yes - ${currentApplication.indigenous_group || 'Group not specified'}`
+                      : 'No'}
+                </p>
+              </div>
+              <div>
+                <label className="text-sm font-medium text-gray-700 mb-1">4Ps Member</label>
+                <p className="text-gray-900">
+                  {currentApplication.is_4ps_member === null || currentApplication.is_4ps_member === undefined
+                    ? 'Not provided'
+                    : currentApplication.is_4ps_member
+                      ? `Yes - ${currentApplication.four_ps_inclusive_years || 'Years not provided'}`
+                      : 'No'}
+                </p>
+              </div>
               <div>
                 <label className="text-sm font-medium text-gray-700 flex items-center gap-2 mb-1">
                   <UsersIcon className="w-4 h-4" />
@@ -474,6 +522,22 @@ export default function EnrollmentReviewPage() {
             ) : undefined}
           >
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {currentApplication.elementary_primary_school && (
+                <div>
+                  <label className="text-sm font-medium text-gray-700 mb-1">
+                    Elementary School - Primary
+                  </label>
+                  <p className="text-gray-900">{currentApplication.elementary_primary_school}</p>
+                </div>
+              )}
+              {currentApplication.elementary_primary_inclusive_years && (
+                <div>
+                  <label className="text-sm font-medium text-gray-700 mb-1">
+                    Primary Inclusive Years
+                  </label>
+                  <p className="text-gray-900">{currentApplication.elementary_primary_inclusive_years}</p>
+                </div>
+              )}
               {currentApplication.elementary_intermediate_school && (
                 <div>
                   <label className="text-sm font-medium text-gray-700 mb-1">
@@ -597,6 +661,18 @@ export default function EnrollmentReviewPage() {
                   <p className="text-gray-900">
                     {currentApplication.last_school_year_attended}
                   </p>
+                </div>
+              )}
+              {currentApplication.college_last_attended && (
+                <div>
+                  <label className="text-sm font-medium text-gray-700 mb-1">College Last Attended</label>
+                  <p className="text-gray-900">{currentApplication.college_last_attended}</p>
+                </div>
+              )}
+              {currentApplication.remarks_honor && (
+                <div>
+                  <label className="text-sm font-medium text-gray-700 mb-1">Remarks / Honors</label>
+                  <p className="text-gray-900">{currentApplication.remarks_honor}</p>
                 </div>
               )}
             </div>

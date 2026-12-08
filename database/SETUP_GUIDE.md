@@ -174,6 +174,12 @@ This creates all tables, relationships, indexes, triggers, and functions.
 2. This adds fields for elementary intermediate, junior high, and senior high school
    names, addresses, and inclusive years.
 
+### 3.14. Save Registration Form Details
+
+1. Copy and run `database/migrations/015_registration_form_details.sql`.
+2. This adds the personal, Indigenous Peoples (IP), 4Ps, major, and additional
+   educational-history fields used by the student form and printout.
+
 ## Step 4: Configure Email OTP Confirmation
 
 In the Supabase Dashboard:
