@@ -21,6 +21,7 @@ import {
   Facebook,
   ExternalLink,
   Building2,
+  Award,
 } from 'lucide-react'
 
 const CONTACT = {
@@ -29,6 +30,9 @@ const CONTACT = {
   facebook: 'https://www.facebook.com/people/Colegio-De-Naujan/61574804835893/',
   mapsQuery: 'Santiago, Naujan, Oriental Mindoro 5204',
 }
+
+const CAMPUS_STREET_VIEW =
+  'https://www.google.com/maps/embed?pb=!4v1796700000000!6m8!1m7!1sKKHxF0qc3pdvFeuuPP4FaA!2m2!1d13.3066964!2d121.2920006!3f139.58!4f-5.45!5f0.7820865974627469'
 
 const NEWS = [
   {
@@ -88,6 +92,8 @@ export default function LandingPage() {
   const navLinks = [
     { label: 'Features', href: '#features' },
     { label: 'How it works', href: '#how-it-works' },
+    { label: 'LPT Pass Rate', href: '#lpt-achievement' },
+    { label: 'TESDA Training', href: '#tesda-offerings' },
     { label: 'News', href: '#news' },
     { label: 'Contact', href: '#contact' },
   ]
@@ -112,7 +118,7 @@ export default function LandingPage() {
               </div>
             </Link>
 
-            <nav className="hidden items-center gap-8 md:flex">
+            <nav className="hidden items-center gap-8 lg:flex">
               {navLinks.map((link) => (
                 <a
                   key={link.href}
@@ -124,7 +130,7 @@ export default function LandingPage() {
               ))}
             </nav>
 
-            <div className="hidden items-center gap-2 md:flex">
+            <div className="hidden items-center gap-2 lg:flex">
               {isLoggedIn ? (
                 <Link
                   to={dashboardPath}
@@ -153,7 +159,7 @@ export default function LandingPage() {
             <button
               type="button"
               onClick={() => setMenuOpen((open) => !open)}
-              className="inline-flex items-center justify-center rounded-full p-2 text-primary-100 transition-colors hover:bg-white/10 md:hidden"
+              className="inline-flex items-center justify-center rounded-full p-2 text-primary-100 transition-colors hover:bg-white/10 lg:hidden"
               aria-label="Toggle menu"
             >
               {menuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
@@ -162,7 +168,7 @@ export default function LandingPage() {
 
           {/* Mobile menu */}
           {menuOpen && (
-            <div className="glass-card mt-2 rounded-2xl p-4 md:hidden">
+            <div className="glass-card mt-2 rounded-2xl p-4 lg:hidden">
               <nav className="flex flex-col gap-2">
                 {navLinks.map((link) => (
                   <a
@@ -207,6 +213,20 @@ export default function LandingPage() {
 
       {/* ===== Hero ===== */}
       <section className="relative mx-auto flex min-h-screen max-w-7xl flex-col items-center justify-center px-4 pt-28 pb-16 text-center sm:px-6 lg:px-8">
+        <div
+          className="pointer-events-none absolute inset-y-0 left-1/2 w-screen -translate-x-1/2 overflow-hidden"
+          aria-hidden="true"
+        >
+          <iframe
+            title="Google Maps Street View near Colegio de Naujan"
+            src={CAMPUS_STREET_VIEW}
+            className="absolute inset-0 h-full w-full border-0"
+            loading="eager"
+            referrerPolicy="no-referrer-when-downgrade"
+          />
+          <div className="absolute inset-0 bg-gradient-to-br from-primary-950/60 via-primary-950/50 to-primary-950/70" />
+        </div>
+
         <span className="reveal mb-6 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-1.5 text-xs font-medium text-primary-100 backdrop-blur-sm sm:text-sm">
           <Sparkles className="h-3.5 w-3.5 text-secondary-300" />
           Enrollment is now open for the new school year
@@ -276,6 +296,133 @@ export default function LandingPage() {
               <p className="mt-1 text-xs text-primary-200 sm:text-sm">{stat.label}</p>
             </div>
           ))}
+        </div>
+      </section>
+
+      {/* ===== LPT Achievement ===== */}
+      <section
+        id="lpt-achievement"
+        className="relative mx-auto max-w-7xl scroll-mt-24 px-4 pb-20 sm:px-6 lg:px-8"
+      >
+        <div className="glass-card relative overflow-hidden rounded-[2rem] border-secondary-300/30 bg-gradient-to-br from-primary-800/80 via-primary-900/70 to-primary-950/90 p-8 shadow-2xl shadow-black/20 sm:p-12">
+          <div className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-secondary-400/15 blur-3xl" />
+          <div className="relative mx-auto flex max-w-4xl flex-col items-center gap-8 text-center sm:flex-row sm:text-left">
+            <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-3xl border border-secondary-300/30 bg-secondary-400/15 text-secondary-300 shadow-lg shadow-secondary-500/10 sm:h-28 sm:w-28">
+              <Award className="h-12 w-12 sm:h-14 sm:w-14" aria-hidden="true" />
+            </div>
+            <div>
+              <p className="text-sm font-semibold uppercase tracking-[0.2em] text-secondary-300">
+                Colegio de Naujan achievement
+              </p>
+              <h2 className="mt-2 text-4xl font-extrabold tracking-tight sm:text-5xl">
+                <span className="bg-gradient-to-r from-secondary-200 to-secondary-400 bg-clip-text text-transparent">
+                  100%
+                </span>{' '}
+                LPT passing rate
+              </h2>
+              <p className="mt-3 max-w-2xl text-base text-primary-100 sm:text-lg">
+                Celebrating the success of Colegio de Naujan’s Licensure Examination for
+                Professional Teachers (LPT) passers.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ===== TESDA TechVoc Offering ===== */}
+      <section
+        id="tesda-offerings"
+        className="relative mx-auto max-w-7xl scroll-mt-24 px-4 pb-20 sm:px-6 lg:px-8"
+      >
+        <div className="mx-auto mb-10 max-w-2xl text-center">
+          <span className="glass-card mb-4 inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-medium text-primary-100 sm:text-sm">
+            <BookOpen className="h-3.5 w-3.5 text-secondary-300" /> TESDA &amp; LGU-Naujan scholarship
+          </span>
+          <h2 className="text-3xl font-bold sm:text-4xl">Train for a career in computer servicing</h2>
+          <p className="mt-4 text-primary-100">
+            Explore the Computer Systems Servicing NC II TechVoc program offered through Colegio de Naujan.
+          </p>
+        </div>
+
+        <div className="grid gap-6 lg:grid-cols-2">
+          <div className="glass-card rounded-3xl p-6 sm:p-8">
+            <p className="text-sm font-semibold uppercase tracking-[0.16em] text-secondary-300">
+              Featured program
+            </p>
+            <h3 className="mt-2 text-2xl font-bold sm:text-3xl">Computer Systems Servicing (CSS) NC II</h3>
+            <p className="mt-2 text-primary-100">280 training hours · 35 days</p>
+
+            <div className="mt-6 grid gap-3 sm:grid-cols-2">
+              {[
+                'Free training',
+                'Free assessment',
+                '₱160 daily training allowance',
+                'Up to ₱5,600 allowance for 35 days',
+              ].map((benefit) => (
+                <div key={benefit} className="flex items-start gap-2 rounded-2xl bg-white/5 p-3 text-sm text-primary-100">
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-secondary-300" />
+                  {benefit}
+                </div>
+              ))}
+            </div>
+
+            <details className="mt-6 rounded-2xl border border-white/10 bg-white/5 p-4">
+              <summary className="cursor-pointer font-semibold text-white marker:text-secondary-300">
+                Eligibility and documentary requirements
+              </summary>
+              <div className="mt-4 grid gap-5 text-sm text-primary-100 sm:grid-cols-2">
+                <div>
+                  <h4 className="font-semibold text-secondary-200">Qualifications</h4>
+                  <ul className="mt-2 list-disc space-y-1.5 pl-5">
+                    <li>18 years old or above and a bona fide Naujeño</li>
+                    <li>Senior High School graduate, ALS passer, or college undergraduate (2nd year)</li>
+                    <li>Unemployed, not enrolled, and not in another training program</li>
+                  </ul>
+                </div>
+                <div>
+                  <h4 className="font-semibold text-secondary-200">Documents</h4>
+                  <ul className="mt-2 list-disc space-y-1.5 pl-5">
+                    <li>Birth certificate (PSA/NSO/MCR)</li>
+                    <li>Marriage contract (for married women)</li>
+                    <li>High school card/Form 137 and certificate of good moral or honorable dismissal</li>
+                    <li>Barangay residency and indigency certificates</li>
+                    <li>2026 Community Tax Certificate (Cedula)</li>
+                  </ul>
+                  <p className="mt-2">Bring the original documents and two photocopies of each.</p>
+                </div>
+              </div>
+            </details>
+
+            <div className="mt-6 flex flex-wrap gap-3">
+              <a
+                href={`mailto:${CONTACT.email}`}
+                className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-secondary-300 to-secondary-500 px-5 py-2.5 text-sm font-semibold text-gray-900 transition-transform hover:scale-[1.03]"
+              >
+                <Mail className="h-4 w-4" /> Email for inquiries
+              </a>
+              <a
+                href="tel:+639957213219"
+                className="inline-flex items-center rounded-full border border-white/20 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white/10"
+              >
+                Call 0995-721-3219
+              </a>
+            </div>
+          </div>
+
+          <a
+            href="/photos/tesda-techvoc-css-nc-ii.png"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="glass-card group overflow-hidden rounded-3xl p-2 transition-colors hover:border-secondary-400/40 sm:p-3"
+            aria-label="View the TESDA CSS NC II program flyer full size"
+          >
+            <img
+              src="/photos/tesda-techvoc-css-nc-ii.png"
+              alt="Colegio de Naujan TESDA and LGU-Naujan scholarship flyer for Computer Systems Servicing NC II"
+              className="h-full min-h-[280px] w-full rounded-2xl bg-primary-950/40 object-contain transition-transform duration-300 group-hover:scale-[1.01]"
+              loading="lazy"
+            />
+          </a>
         </div>
       </section>
 

@@ -166,7 +166,7 @@ export default function StudentDashboard() {
             )}
             {currentApplication.status === 'for_revision' && (
               <Link to="/student/enroll">
-                <Button variant="warning">
+                <Button variant="primary">
                   Revise Application
                 </Button>
               </Link>

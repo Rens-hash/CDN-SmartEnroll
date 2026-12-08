@@ -116,6 +116,11 @@
   border-color: #374151;
 }
 
+.portal-theme-dark .card.bg-gradient-to-r.from-primary-50.to-blue-50 {
+  background-image: linear-gradient(to right, #1e3a8a, #1f2937);
+  border-color: #1e4590;
+}
+
 .portal-theme-dark .input {
   background-color: #1f2937;
   border-color: #4b5563;
