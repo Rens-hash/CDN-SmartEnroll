@@ -158,7 +158,7 @@ export const Step2AcademicInfo: React.FC<Step2Props> = ({ formData, updateFormDa
               />
 
               <Input
-                label="Previous Student Number"
+                label="Previous School Student ID"
                 value={formData.previousStudentNumber || ''}
                 onChange={(e) => updateFormData({ previousStudentNumber: e.target.value })}
                 placeholder="Your student ID at previous institution"

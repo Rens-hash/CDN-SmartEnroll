@@ -257,7 +257,7 @@ export default function EnrollmentForm() {
       }
 
       if (!isValidStudentNumber(formData.studentNumber.trim())) {
-        setError('Enter your student ID in the YYYY-NNNN format.')
+        setError('Enter your student ID in the YYYY-NNNN format, for example 2023-0319.')
         return
       }
 
@@ -377,7 +377,7 @@ export default function EnrollmentForm() {
       ) {
         const existingStudentNumber = formData.studentNumber?.trim()
         if (!existingStudentNumber || !isValidStudentNumber(existingStudentNumber)) {
-          throw new Error('Enter your existing student ID in the YYYY-NNNN format.')
+          throw new Error('Enter your existing student ID in the YYYY-NNNN format, for example 2023-0319.')
         }
 
         const savedStudentNumber = await saveOwnStudentNumberForEnrollment(

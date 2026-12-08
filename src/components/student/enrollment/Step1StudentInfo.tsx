@@ -27,7 +27,7 @@ export const Step1StudentInfo: React.FC<Step1Props> = ({ formData, updateFormDat
           disabled
         />
         <Input
-          label="Student Number"
+          label="Student ID"
           value={formData.studentNumber || ''}
           onChange={(event) => updateFormData({ studentNumber: event.target.value.trim() })}
           placeholder={
@@ -41,7 +41,7 @@ export const Step1StudentInfo: React.FC<Step1Props> = ({ formData, updateFormDat
           disabled={!canEnterExistingStudentId}
           helperText={
             canEnterExistingStudentId
-              ? 'Enter the student ID issued by Colegio de Naujan (format: YYYY-NNNN).'
+              ? 'Enter the ID issued by Colegio de Naujan in enrollment-year and four-digit sequence format (YYYY-NNNN, e.g. 2023-0319).'
               : undefined
           }
         />

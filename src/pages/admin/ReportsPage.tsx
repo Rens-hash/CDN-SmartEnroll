@@ -206,7 +206,7 @@ export default function ReportsPage() {
         <table>
           <thead>
             <tr>
-              <th>Student Number</th>
+              <th>Student ID</th>
               <th>Name</th>
               <th>Email</th>
               <th>Phone</th>

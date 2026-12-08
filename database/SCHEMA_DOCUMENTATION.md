@@ -424,6 +424,7 @@ Migrations are numbered sequentially:
 - `001_initial_schema.sql` - Create all tables
 - `002_row_level_security.sql` - Set up RLS policies
 - `012_student_classification_and_academic_standing.sql` - Store profile classification and enrollment standing
+- `013_student_id_availability_check.sql` - Check student ID availability without exposing other student profiles
 - Future migrations follow pattern: `00X_description.sql`
 
 Always test migrations in development before production!

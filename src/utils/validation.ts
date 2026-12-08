@@ -73,10 +73,10 @@ export const isValidAge = (birthDate: string, minAge: number, maxAge: number): b
 }
 
 /**
- * Validate student number format
+ * Validate student ID format (enrollment year and four-digit sequence)
  */
 export const isValidStudentNumber = (studentNumber: string): boolean => {
-  // Format: YYYY-NNNN (year-sequence number)
+  // Format: YYYY-NNNN (enrollment year and student sequence)
   const studentNumberRegex = /^\d{4}-\d{4}$/
   return studentNumberRegex.test(studentNumber)
 }

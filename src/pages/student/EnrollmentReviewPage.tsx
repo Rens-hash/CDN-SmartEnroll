@@ -250,7 +250,7 @@ export default function EnrollmentReviewPage() {
             </div>
             <div>
               <label className="text-sm font-medium text-gray-700 mb-1">
-                Student Number
+                Student ID
               </label>
               <p className="text-gray-900">
                 {studentProfile?.student_number || 'To be assigned'}

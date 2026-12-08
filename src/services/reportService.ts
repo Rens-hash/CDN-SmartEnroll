@@ -243,7 +243,7 @@ export const formatEnrollmentDataForExport = (enrollments: any[]) => {
           enrollment.student.middle_name
         )
       : 'N/A',
-    'Student Number': enrollment.student?.student_number || 'N/A',
+    'Student ID': enrollment.student?.student_number || 'N/A',
     'Classification': enrollment.student_classification
       ? formatStudentClassification(enrollment.student_classification)
       : 'Not recorded',
@@ -266,7 +266,7 @@ export const formatEnrollmentDataForExport = (enrollments: any[]) => {
  */
 export const formatStudentDataForExport = (students: any[]) => {
   return students.map((student) => ({
-    'Student Number': student.student_number || 'Not Assigned',
+    'Student ID': student.student_number || 'Not Assigned',
     'Student Classification': student.student_classification
       ? formatStudentClassification(student.student_classification)
       : 'Not recorded',

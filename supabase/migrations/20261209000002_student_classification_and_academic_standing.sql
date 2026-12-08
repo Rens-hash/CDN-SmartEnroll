@@ -32,7 +32,6 @@ BEGIN
     END IF;
 END;
 $$;
-
 ALTER TABLE public.enrollment_applications
     ADD COLUMN IF NOT EXISTS academic_standing TEXT;
 

@@ -155,8 +155,8 @@ export default function StudentManagementPage() {
       setSelectedStudent(student)
       setAssignNumberModalOpen(true)
     } catch (err: any) {
-      console.error('Error generating student number:', err)
-      setError(err.message || 'Failed to generate student number')
+      console.error('Error generating student ID:', err)
+      setError(err.message || 'Failed to generate student ID')
     }
   }
 
@@ -169,12 +169,12 @@ export default function StudentManagementPage() {
 
       await assignStudentNumber(selectedStudent.id, studentNumber)
 
-      setSuccess(`Student number ${studentNumber} assigned successfully!`)
+      setSuccess(`Student ID ${studentNumber} assigned successfully!`)
       setAssignNumberModalOpen(false)
       await loadStudents()
     } catch (err: any) {
-      console.error('Error assigning student number:', err)
-      setError(err.message || 'Failed to assign student number')
+      console.error('Error assigning student ID:', err)
+      setError(err.message || 'Failed to assign student ID')
     } finally {
       setProcessing(false)
     }
@@ -249,7 +249,7 @@ export default function StudentManagementPage() {
             <div className="flex-1">
               <Input
                 icon={Search}
-                placeholder="Search by name, email, or student number..."
+                placeholder="Search by name, email, or student ID..."
                 value={searchTerm}
                 onChange={(e) => handleSearch(e.target.value)}
               />
@@ -319,7 +319,7 @@ export default function StudentManagementPage() {
                         Student
                       </th>
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        Student Number
+                        Student ID
                       </th>
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Contact
@@ -492,7 +492,7 @@ export default function StudentManagementPage() {
                   </div>
                   <div>
                     <label className="text-sm font-medium text-gray-700">
-                      Student Number
+                      Student ID
                     </label>
                     <p className="text-gray-900 mt-1 font-mono">
                       {selectedStudent.student_number || 'Not assigned'}
@@ -645,13 +645,13 @@ export default function StudentManagementPage() {
           </div>
         )}
 
-        {/* Assign Student Number Modal */}
+        {/* Assign Student ID Modal */}
         {assignNumberModalOpen && selectedStudent && (
           <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
             <div className="bg-white rounded-lg max-w-md w-full">
               <div className="border-b px-6 py-4 flex items-center justify-between">
                 <h3 className="text-lg font-semibold text-gray-900">
-                  Assign Student Number
+                  Assign Student ID
                 </h3>
                 <button
                   onClick={() => setAssignNumberModalOpen(false)}
@@ -662,7 +662,7 @@ export default function StudentManagementPage() {
               </div>
               <div className="p-6">
                 <p className="text-sm text-gray-600 mb-4">
-                  Assigning student number to:{' '}
+                  Assigning student ID to:{' '}
                   <strong>
                     {formatFullName(
                       selectedStudent.first_name,
@@ -672,10 +672,10 @@ export default function StudentManagementPage() {
                   </strong>
                 </p>
                 <Input
-                  label="Student Number"
+                  label="Student ID"
                   value={studentNumber}
                   onChange={(e) => setStudentNumber(e.target.value)}
-                  placeholder="YYYY-NNNN"
+                  placeholder="YYYY-NNNN (e.g. 2023-0319)"
                   required
                 />
               </div>

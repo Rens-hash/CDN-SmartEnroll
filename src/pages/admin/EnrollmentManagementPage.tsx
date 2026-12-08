@@ -434,7 +434,7 @@ export default function EnrollmentManagementPage() {
                               )}
                             </div>
                             <div className="text-sm text-gray-500">
-                              {app.student?.student_number || 'No student number'}
+                              {app.student?.student_number || 'No student ID'}
                             </div>
                           </div>
                         </td>
@@ -551,7 +551,7 @@ export default function EnrollmentManagementPage() {
                       </p>
                     </div>
                     <div>
-                      <label className="text-gray-600">Student Number</label>
+                      <label className="text-gray-600">Student ID</label>
                       <p className="text-gray-900 font-medium">
                         {selectedApplication.student?.student_number || 'Not assigned'}
                       </p>
@@ -678,7 +678,7 @@ export default function EnrollmentManagementPage() {
                       </p>
                     </div>
                     <div>
-                      <label className="text-gray-600">Previous Student Number</label>
+                      <label className="text-gray-600">Previous School Student ID</label>
                       <p className="text-gray-900">
                         {selectedApplication.previous_student_number || 'Not provided'}
                       </p>

@@ -98,17 +98,22 @@ export const updateAdminProfile = async (
 }
 
 /**
- * Check if student number is unique
+ * Check if a student ID is unique
  */
 export const isStudentNumberUnique = async (studentNumber: string, excludeUserId?: string): Promise<boolean> => {
+  if (excludeUserId) {
+    const { data, error } = await supabase.rpc('is_student_number_available', {
+      p_student_number: studentNumber,
+    })
+
+    if (error) throw error
+    return data === true
+  }
+
   let query = supabase
     .from('student_profiles')
     .select('id')
     .eq('student_number', studentNumber)
-
-  if (excludeUserId) {
-    query = query.neq('user_id', excludeUserId)
-  }
 
   const { data, error } = await query.limit(1).maybeSingle()
   if (error) throw error
@@ -124,7 +129,27 @@ export const saveOwnStudentNumberForEnrollment = async (
 ): Promise<string> => {
   const normalizedNumber = studentNumber.trim()
   if (!isValidStudentNumber(normalizedNumber)) {
-    throw new Error('Enter your student ID in the YYYY-NNNN format.')
+    throw new Error('Enter your student ID in the YYYY-NNNN format, for example 2023-0319.')
+  }
+
+  const { data: currentProfile, error: currentProfileError } = await supabase
+    .from('student_profiles')
+    .select('student_number')
+    .eq('user_id', userId)
+    .maybeSingle()
+
+  if (currentProfileError) throw currentProfileError
+  if (!currentProfile) {
+    throw new Error('We could not find your student profile. Please refresh and try again.')
+  }
+  if (currentProfile.student_number === normalizedNumber) return normalizedNumber
+  if (currentProfile.student_number) {
+    throw new Error('A different student ID is already assigned to your profile. Contact the registrar for help.')
+  }
+
+  const isUnique = await isStudentNumberUnique(normalizedNumber, userId)
+  if (!isUnique) {
+    throw new Error('This student ID is already assigned to another student. Check the ID and try again.')
   }
 
   const { data, error } = await supabase
@@ -135,6 +160,9 @@ export const saveOwnStudentNumberForEnrollment = async (
     .select('student_number')
     .maybeSingle()
 
+  if (error?.code === '23505') {
+    throw new Error('This student ID is already assigned to another student. Check the ID and try again.')
+  }
   if (error) throw error
   if (data?.student_number) return data.student_number
 
@@ -154,17 +182,17 @@ export const saveOwnStudentNumberForEnrollment = async (
 }
 
 /**
- * Assign student number (admin only)
+ * Assign student ID (admin only)
  */
 export const assignStudentNumber = async (studentId: string, studentNumber: string) => {
   if (!isValidStudentNumber(studentNumber)) {
-    throw new Error('Student number must use the YYYY-NNNN format, for example 2023-0319')
+    throw new Error('Student ID must use the YYYY-NNNN format, for example 2023-0319')
   }
 
-  // First check if number is unique
+  // First check if the ID is unique
   const isUnique = await isStudentNumberUnique(studentNumber)
   if (!isUnique) {
-    throw new Error('Student number already exists')
+    throw new Error('This student ID is already assigned to another student.')
   }
 
   const { data, error } = await supabase
@@ -174,6 +202,9 @@ export const assignStudentNumber = async (studentId: string, studentNumber: stri
     .select()
     .single()
 
+  if (error?.code === '23505') {
+    throw new Error('This student ID is already assigned to another student.')
+  }
   if (error) throw error
   return data
 }
@@ -358,13 +389,13 @@ export const getStudentsPaginated = async (
 }
 
 /**
- * Generate next student number
+ * Generate next student ID
  */
 export const generateStudentNumber = async (year: number): Promise<string> => {
   // Format: YYYY-NNNN (e.g., 2024-0001)
   const prefix = year.toString()
 
-  // Get the latest student number for this year
+  // Get the latest student ID for this year
   const { data, error } = await supabase
     .from('student_profiles')
     .select('student_number')
@@ -388,14 +419,14 @@ export const generateStudentNumber = async (year: number): Promise<string> => {
 }
 
 /**
- * Assign a new student number to the signed-in student's eligible enrollment.
+ * Assign a new student ID to the signed-in student's eligible enrollment.
  */
 export const assignStudentNumberForEnrollment = async (): Promise<string> => {
   const { data, error } = await supabase.rpc('assign_student_number_for_enrollment')
 
   if (error) throw error
   if (typeof data !== 'string') {
-    throw new Error('Student number assignment did not return a valid number')
+    throw new Error('Student ID assignment did not return a valid ID')
   }
 
   return data

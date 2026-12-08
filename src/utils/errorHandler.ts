@@ -67,7 +67,7 @@ export const getUserFriendlyErrorMessage = (
       return 'This email address is already registered.'
     }
     if (normalizedMessage.includes('student_number')) {
-      return 'This student number is already in use.'
+      return 'This student ID is already in use.'
     }
     if (normalizedMessage.includes('academic_year')) {
       return 'An academic year with these dates already exists.'

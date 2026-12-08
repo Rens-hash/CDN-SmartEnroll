@@ -162,6 +162,12 @@ This creates all tables, relationships, indexes, triggers, and functions.
 3. Existing enrollment applications keep academic standing blank because no reliable
    historical value exists; new applications ask students to choose `Regular` or `Irregular`.
 
+### 3.12. Check Student ID Availability
+
+1. Copy and run `database/migrations/013_student_id_availability_check.sql`.
+2. This enables a privacy-safe availability check when a student enters an existing ID.
+   The database's unique constraint remains the final protection against duplicate IDs.
+
 ## Step 4: Configure Email OTP Confirmation
 
 In the Supabase Dashboard:

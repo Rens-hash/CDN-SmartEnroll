@@ -312,7 +312,7 @@ export default function StudentProfilePage() {
 
           {studentProfile?.student_number && (
             <p className="text-sm text-gray-600">
-              Student number: <span className="font-medium">{studentProfile.student_number}</span>
+              Student ID: <span className="font-medium">{studentProfile.student_number}</span>
             </p>
           )}
 
