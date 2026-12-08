@@ -18,7 +18,12 @@ import {
   TrendingUp,
   UserRound,
 } from 'lucide-react'
-import { formatFullName, formatEnrollmentStatus, formatAcademicYear } from '../../utils/format'
+import {
+  formatAcademicYear,
+  formatDate,
+  formatEnrollmentStatus,
+  formatFullName,
+} from '../../utils/format'
 import { isStudentProfileComplete } from '../../utils/studentProfile'
 
 export default function StudentDashboard() {
@@ -104,6 +109,19 @@ export default function StudentDashboard() {
       }
     : null
 
+  const activePeriodMessage = enrollmentPeriod
+    ? `Enrollment for ${
+        enrollmentPeriod.academic_year
+          ? formatAcademicYear(
+              enrollmentPeriod.academic_year.year_start,
+              enrollmentPeriod.academic_year.year_end
+            )
+          : 'the current academic year'
+      } ${enrollmentPeriod.semester?.name || 'semester'} is open from ${formatDate(
+        enrollmentPeriod.opening_date
+      )} to ${formatDate(enrollmentPeriod.closing_date)}.`
+    : ''
+
   return (
     <StudentLayout currentApplication={currentApplication}>
       {/* Welcome Section */}
@@ -135,7 +153,7 @@ export default function StudentDashboard() {
         <Alert
           variant="info"
           title="Enrollment Period"
-          message={enrollmentPeriod.announcement || `Enrollment for ${enrollmentPeriod.academic_year?.year_start}-${enrollmentPeriod.academic_year?.year_end} ${enrollmentPeriod.semester?.name} is now open!`}
+          message={activePeriodMessage}
           className="mb-6"
         />
       )}
