@@ -25,7 +25,7 @@ export const landingPageContentSchema: z.ZodType<LandingPageContent> = z.object(
     titlePrefix: text(),
     titleHighlight: text(),
     description: text(1200),
-    heroImage: imageSource(),
+    heroImages: z.array(imageSource()).min(1, 'Add at least one hero photo').max(12),
     stats: z.array(z.object({ value: text(80), label: text(120) })).min(1).max(4),
   }),
   lpt: z.object({

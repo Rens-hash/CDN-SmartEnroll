@@ -40,6 +40,8 @@ export default function LandingPage() {
   const [content, setContent] = useState(DEFAULT_LANDING_PAGE_CONTENT)
   const [news, setNews] = useState(DEFAULT_LANDING_NEWS)
   const [contentLoadError, setContentLoadError] = useState(false)
+  const [activeHero, setActiveHero] = useState(0)
+  const heroImages = content.hero.heroImages
 
   const isLoggedIn = Boolean(user && role)
   const dashboardPath = role === 'student' ? '/student/dashboard' : '/admin/dashboard'
@@ -72,6 +74,23 @@ export default function LandingPage() {
       cancelled = true
     }
   }, [])
+
+  useEffect(() => {
+    setActiveHero(0)
+  }, [heroImages.length])
+
+  useEffect(() => {
+    if (heroImages.length <= 1) return
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (prefersReducedMotion) return
+
+    const timer = window.setInterval(() => {
+      setActiveHero((index) => (index + 1) % heroImages.length)
+    }, 5000)
+    return () => window.clearInterval(timer)
+  }, [heroImages.length])
 
   const navLinks = [
     { label: 'Features', href: '#features' },
@@ -210,11 +229,16 @@ export default function LandingPage() {
           className="pointer-events-none absolute inset-y-0 left-1/2 w-screen -translate-x-1/2 overflow-hidden"
           aria-hidden="true"
         >
-          <img
-            src={content.hero.heroImage}
-            alt=""
-            className="absolute inset-0 h-full w-full object-cover"
-          />
+          {heroImages.map((image, index) => (
+            <img
+              key={`${image}-${index}`}
+              src={image}
+              alt=""
+              className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ease-out ${
+                index === activeHero ? 'opacity-100' : 'opacity-0'
+              }`}
+            />
+          ))}
           <div className="absolute inset-0 bg-gradient-to-br from-primary-950/60 via-primary-950/50 to-primary-950/70" />
         </div>
 
@@ -283,6 +307,25 @@ export default function LandingPage() {
             </div>
           ))}
         </div>
+
+        {heroImages.length > 1 && (
+          <div className="relative z-10 mt-10 flex items-center justify-center gap-2">
+            {heroImages.map((_, index) => (
+              <button
+                key={`hero-dot-${index}`}
+                type="button"
+                aria-label={`Show campus photo ${index + 1}`}
+                aria-current={index === activeHero}
+                onClick={() => setActiveHero(index)}
+                className={`h-2 rounded-full transition-all duration-300 ${
+                  index === activeHero
+                    ? 'w-8 bg-secondary-300'
+                    : 'w-2 bg-white/40 hover:bg-white/70'
+                }`}
+              />
+            ))}
+          </div>
+        )}
       </section>
 
       {/* ===== LPT Achievement ===== */}

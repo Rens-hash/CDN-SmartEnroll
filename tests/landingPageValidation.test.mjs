@@ -19,26 +19,31 @@ test('default landing content matches the seeded database content and schema', (
   assert.deepEqual(landingPageContentSchema.parse(DEFAULT_LANDING_PAGE_CONTENT), DEFAULT_LANDING_PAGE_CONTENT)
 })
 
-test('hero background accepts a local path or image URL and rejects other values', () => {
+test('hero carousel accepts local paths or image URLs and rejects invalid values', () => {
   const withLocalPath = {
     ...DEFAULT_LANDING_PAGE_CONTENT,
-    hero: { ...DEFAULT_LANDING_PAGE_CONTENT.hero, heroImage: '/photos/campus.jpg' },
+    hero: { ...DEFAULT_LANDING_PAGE_CONTENT.hero, heroImages: ['/photos/campus.jpg'] },
   }
   const withRemoteUrl = {
     ...DEFAULT_LANDING_PAGE_CONTENT,
     hero: {
       ...DEFAULT_LANDING_PAGE_CONTENT.hero,
-      heroImage: 'https://cdn.example.com/campus.jpg',
+      heroImages: ['/photos/campus.jpg', 'https://cdn.example.com/campus.jpg'],
     },
   }
   const withInvalidValue = {
     ...DEFAULT_LANDING_PAGE_CONTENT,
-    hero: { ...DEFAULT_LANDING_PAGE_CONTENT.hero, heroImage: 'not-a-valid-source' },
+    hero: { ...DEFAULT_LANDING_PAGE_CONTENT.hero, heroImages: ['not-a-valid-source'] },
+  }
+  const withEmptyList = {
+    ...DEFAULT_LANDING_PAGE_CONTENT,
+    hero: { ...DEFAULT_LANDING_PAGE_CONTENT.hero, heroImages: [] },
   }
 
   assert.equal(landingPageContentSchema.safeParse(withLocalPath).success, true)
   assert.equal(landingPageContentSchema.safeParse(withRemoteUrl).success, true)
   assert.equal(landingPageContentSchema.safeParse(withInvalidValue).success, false)
+  assert.equal(landingPageContentSchema.safeParse(withEmptyList).success, false)
 })
 
 test('news posts require a safe web URL', () => {

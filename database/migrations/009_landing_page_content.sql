@@ -67,7 +67,19 @@ VALUES (
         "titlePrefix": "Enroll at Colegio de Naujan the",
         "titleHighlight": "smart way",
         "description": "SMART ENROLL is the official online enrollment portal — a fast, secure, and paperless way for students to register, choose subjects, and complete requirements from any device.",
-        "heroImage": "/photos/920911158_1516674721525737_353258678278614186_n.jpg",
+        "heroImages": [
+          "/photos/920911158_1516674721525737_353258678278614186_n.jpg",
+          "/photos/925058263_1516675288192347_7544417814662416540_n.jpg",
+          "/photos/925639806_1516674981525711_154141066709227405_n.jpg",
+          "/photos/926627757_1516674358192440_5727004365167438274_n.jpg",
+          "/photos/928672700_1516675734858969_2019882054075303942_n.jpg",
+          "/photos/929094601_1516684778191398_1316501225341994552_n.jpg",
+          "/photos/930354619_1516673944859148_7270718008462820647_n.jpg",
+          "/photos/931094840_1516679171525292_6916608336303435032_n.jpg",
+          "/photos/931882599_1516675498192326_1852082021491528604_n.jpg",
+          "/photos/931941995_1516677741525435_876924632419241055_n.jpg",
+          "/photos/933119573_1518457638014112_7621143417061485353_n.jpg"
+        ],
         "stats": [
           {"value": "100%", "label": "Paperless"},
           {"value": "24/7", "label": "Available online"},

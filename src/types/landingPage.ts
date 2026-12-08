@@ -6,7 +6,7 @@ export interface LandingPageContent {
     titlePrefix: string
     titleHighlight: string
     description: string
-    heroImage: string
+    heroImages: string[]
     stats: Array<{ value: string; label: string }>
   }
   lpt: {

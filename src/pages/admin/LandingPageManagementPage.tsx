@@ -102,12 +102,12 @@ function ListField({ label, values, onChange, helperText }: ListFieldProps) {
   )
 }
 
-interface HeroImageFieldProps {
-  value: string
-  onChange: (value: string) => void
+interface HeroImagesFieldProps {
+  values: string[]
+  onChange: (values: string[]) => void
 }
 
-function HeroImageField({ value, onChange }: HeroImageFieldProps) {
+function HeroImagesField({ values, onChange }: HeroImagesFieldProps) {
   const [uploading, setUploading] = useState(false)
   const [uploadError, setUploadError] = useState('')
 
@@ -120,7 +120,7 @@ function HeroImageField({ value, onChange }: HeroImageFieldProps) {
     setUploadError('')
     try {
       const url = await uploadLandingHeroImage(file)
-      onChange(url)
+      onChange([...values, url])
     } catch (uploadFailure) {
       setUploadError(errorMessage(uploadFailure))
     } finally {
@@ -128,47 +128,98 @@ function HeroImageField({ value, onChange }: HeroImageFieldProps) {
     }
   }
 
+  const updateAt = (index: number, value: string) =>
+    onChange(values.map((item, itemIndex) => (itemIndex === index ? value : item)))
+
+  const removeAt = (index: number) =>
+    onChange(values.filter((_, itemIndex) => itemIndex !== index))
+
   return (
     <div className="md:col-span-2">
       <span className="mb-1 block text-sm font-medium text-gray-700">
-        Hero background photo
+        Hero carousel photos
         <span className="ml-1 text-red-500">*</span>
       </span>
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
-        <div className="h-32 w-full max-w-xs shrink-0 overflow-hidden rounded-lg border border-gray-200 bg-gray-100">
-          {value ? (
-            <img src={value} alt="Hero background preview" className="h-full w-full object-cover" />
-          ) : (
-            <div className="flex h-full items-center justify-center text-xs text-gray-400">
-              No photo selected
+      <p className="mb-3 text-xs text-gray-500">
+        These photos rotate in the homepage hero carousel. The first photo is shown first.
+      </p>
+      <div className="space-y-3">
+        {values.map((value, index) => (
+          <div
+            key={`hero-image-${index}`}
+            className="flex flex-col gap-3 rounded-lg border border-gray-200 p-3 sm:flex-row sm:items-start"
+          >
+            <div className="h-24 w-full max-w-[180px] shrink-0 overflow-hidden rounded-lg border border-gray-200 bg-gray-100">
+              {value ? (
+                <img
+                  src={value}
+                  alt={`Hero photo ${index + 1} preview`}
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <div className="flex h-full items-center justify-center text-xs text-gray-400">
+                  No preview
+                </div>
+              )}
             </div>
-          )}
-        </div>
-        <div className="flex-1 space-y-3">
-          <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50">
-            <Upload className="h-4 w-4" />
-            {uploading ? 'Uploading…' : 'Upload photo'}
-            <input
-              type="file"
-              accept="image/*"
-              className="hidden"
-              onChange={handleFileChange}
-              disabled={uploading}
-            />
-          </label>
-          <input
-            className="input"
-            type="text"
-            value={value}
-            onChange={(event) => onChange(event.target.value)}
-            placeholder="/photos/… or https://…"
-          />
-          <p className="text-xs text-gray-500">
-            Upload a JPG or PNG (up to 5 MB), or paste a public image path/URL.
-          </p>
-          {uploadError && <p className="text-xs text-red-600">{uploadError}</p>}
-        </div>
+            <div className="flex-1 space-y-2">
+              <input
+                className="input"
+                type="text"
+                value={value}
+                onChange={(event) => updateAt(index, event.target.value)}
+                placeholder="/photos/… or https://…"
+              />
+              <div className="flex items-center gap-3">
+                <span className="text-xs font-medium text-gray-500">
+                  {index === 0 ? 'First slide' : `Slide ${index + 1}`}
+                </span>
+                <Button
+                  type="button"
+                  variant="danger"
+                  size="sm"
+                  className="ml-auto"
+                  onClick={() => removeAt(index)}
+                  disabled={values.length <= 1 || uploading}
+                  aria-label={`Remove hero photo ${index + 1}`}
+                >
+                  <Trash2 className="h-4 w-4" />
+                </Button>
+              </div>
+            </div>
+          </div>
+        ))}
       </div>
+      <div className="mt-3 flex flex-wrap items-center gap-3">
+        <label
+          className={`inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 ${
+            uploading ? 'opacity-60' : 'cursor-pointer'
+          }`}
+        >
+          <Upload className="h-4 w-4" />
+          {uploading ? 'Uploading…' : 'Add photo'}
+          <input
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={handleFileChange}
+            disabled={uploading}
+          />
+        </label>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => onChange([...values, ''])}
+          disabled={uploading || values.length >= 12}
+        >
+          Add by URL
+        </Button>
+        <span className="text-xs text-gray-500">
+          JPG or PNG up to 5 MB · {values.length} of 12 slides
+        </span>
+      </div>
+      {uploadError && <p className="mt-2 text-xs text-red-600">{uploadError}</p>}
     </div>
   )
 }
@@ -407,7 +458,7 @@ export default function LandingPageManagementPage() {
           </Card>
         ) : activeTab === 'content' ? (
           <form id="landing-page-content-form" className="space-y-6" onSubmit={handleSaveContent}>
-            <Card title="Hero and campus photo">
+            <Card title="Hero and campus photos">
               <div className="grid gap-4 md:grid-cols-2">
                 <TextField
                   label="Announcement"
@@ -430,9 +481,9 @@ export default function LandingPageManagementPage() {
                   multiline
                   onChange={(value) => updateHero({ description: value })}
                 />
-                <HeroImageField
-                  value={content.hero.heroImage}
-                  onChange={(value) => updateHero({ heroImage: value })}
+                <HeroImagesField
+                  values={content.hero.heroImages}
+                  onChange={(heroImages) => updateHero({ heroImages })}
                 />
               </div>
               <h4 className="mb-3 mt-6 font-semibold text-gray-800">Hero statistics</h4>
