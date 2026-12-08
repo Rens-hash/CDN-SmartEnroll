@@ -1,5 +1,6 @@
 import { supabase } from '../lib/supabase'
 import { 
+  AcademicStanding,
   EnrollmentApplication, 
   EnrollmentPeriod, 
   StudentDocument,
@@ -7,21 +8,27 @@ import {
   EnrollmentStatus 
 } from '../types'
 
-type NewEnrollmentApplication = Pick<
-  EnrollmentApplication,
-  | 'student_id'
-  | 'academic_year_id'
-  | 'semester_id'
-  | 'program_id'
-  | 'year_level_id'
-  | 'student_classification'
-  | 'parent_guardian_name'
-  | 'parent_guardian_relationship'
-  | 'parent_guardian_contact'
-  | 'parent_guardian_address'
-  | 'emergency_contact_name'
-  | 'emergency_contact_number'
-> &
+type NewEnrollmentApplication = Omit<
+  Pick<
+    EnrollmentApplication,
+    | 'student_id'
+    | 'academic_year_id'
+    | 'semester_id'
+    | 'program_id'
+    | 'year_level_id'
+    | 'student_classification'
+    | 'academic_standing'
+    | 'parent_guardian_name'
+    | 'parent_guardian_relationship'
+    | 'parent_guardian_contact'
+    | 'parent_guardian_address'
+    | 'emergency_contact_name'
+    | 'emergency_contact_number'
+  >,
+  'academic_standing'
+> & {
+  academic_standing: AcademicStanding
+} &
   Partial<
     Pick<
       EnrollmentApplication,
@@ -42,6 +49,7 @@ export const isEnrollmentFormComplete = (
 
   return [
     application.student_classification,
+    application.academic_standing,
     application.academic_year_id,
     application.semester_id,
     application.program_id,

@@ -77,6 +77,7 @@ Comprehensive student information.
 - `id` (UUID, PK)
 - `user_id` (UUID, FK) - References users(id)
 - `student_number` (TEXT, UNIQUE) - Official student ID
+- `student_classification` (TEXT) - New, continuing, transferee, or returning student
 - Personal info: names, DOB, gender, civil status
 - Contact: phone, email, complete address
 - `created_at`, `updated_at`
@@ -170,6 +171,7 @@ Complete enrollment application with all student-submitted information.
 - `academic_year_id`, `semester_id` (FK)
 - `program_id`, `year_level_id` (FK)
 - `student_classification` - 'new', 'old', 'transferee', 'returning'
+- `academic_standing` - 'regular' or 'irregular'
 - `status` - Application status (see enum below)
 - Previous school info (for transfers)
 - Parent/guardian info
@@ -421,6 +423,7 @@ All foreign keys have indexes for query performance.
 Migrations are numbered sequentially:
 - `001_initial_schema.sql` - Create all tables
 - `002_row_level_security.sql` - Set up RLS policies
+- `012_student_classification_and_academic_standing.sql` - Store profile classification and enrollment standing
 - Future migrations follow pattern: `00X_description.sql`
 
 Always test migrations in development before production!

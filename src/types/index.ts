@@ -13,6 +13,7 @@ export interface StudentProfile {
   id: string
   user_id: string
   student_number?: string
+  student_classification: StudentClassification | null
   first_name: string
   middle_name?: string
   last_name: string
@@ -198,6 +199,8 @@ export type EnrollmentStatus =
   | 'officially_enrolled'
   | 'rejected'
 
+export type AcademicStanding = 'regular' | 'irregular'
+
 export interface EnrollmentPeriod {
   id: string
   academic_year_id: string
@@ -222,6 +225,7 @@ export interface EnrollmentApplication {
   program_id: string
   year_level_id: string
   student_classification: StudentClassification
+  academic_standing: AcademicStanding | null
   status: EnrollmentStatus
   previous_school?: string
   previous_course?: string

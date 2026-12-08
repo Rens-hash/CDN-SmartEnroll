@@ -16,7 +16,7 @@ import {
   assignStudentNumberForEnrollment,
   saveOwnStudentNumberForEnrollment,
 } from '../../services/userService'
-import { StudentClassification } from '../../types'
+import { AcademicStanding, StudentClassification } from '../../types'
 import { isValidStudentNumber } from '../../utils/validation'
 import { 
   ChevronLeft, 
@@ -31,7 +31,7 @@ import { Step3ParentGuardianInfo } from '../../components/student/enrollment/Ste
 import { Step4EducationalBackground } from '../../components/student/enrollment/Step4EducationalBackground'
 
 export type EnrollmentFormData = {
-  // Step 1: Student Information (from profile, read-only)
+  // Step 1: Student Information (profile details with student-ID completion if needed)
   studentNumber?: string
   firstName: string
   middleName?: string
@@ -48,7 +48,8 @@ export type EnrollmentFormData = {
   postalCode?: string
   
   // Step 2: Academic Information
-  studentClassification: 'new' | 'old' | 'transferee' | 'returning' | ''
+  studentClassification: StudentClassification | ''
+  academicStanding: AcademicStanding | ''
   academicYearId: string
   semesterId: string
   programId: string
@@ -111,6 +112,7 @@ export default function EnrollmentForm() {
     city: '',
     province: '',
     studentClassification: '',
+    academicStanding: '',
     academicYearId: '',
     semesterId: '',
     programId: '',
@@ -144,6 +146,7 @@ export default function EnrollmentForm() {
           city: profile.city,
           province: profile.province,
           postalCode: profile.postal_code || undefined,
+          studentClassification: profile.student_classification || prev.studentClassification,
         }))
 
         // Load existing application if any
@@ -154,7 +157,9 @@ export default function EnrollmentForm() {
           setApplicationId(currentApplication.id)
           setFormData(prev => ({
             ...prev,
-            studentClassification: currentApplication.student_classification as any,
+            studentClassification:
+              profile.student_classification || currentApplication.student_classification,
+            academicStanding: currentApplication.academic_standing || '',
             academicYearId: currentApplication.academic_year_id,
             semesterId: currentApplication.semester_id,
             programId: currentApplication.program_id,
@@ -233,8 +238,19 @@ export default function EnrollmentForm() {
 
   const handleNext = async () => {
     setError('')
-    
-    if (currentStep === 2 && ['old', 'returning'].includes(formData.studentClassification)) {
+
+    if (!validateStep(currentStep)) {
+      setError('Please fill in all required fields correctly')
+      return
+    }
+
+    if (
+      currentStep === 1 &&
+      profile &&
+      'student_number' in profile &&
+      ['old', 'returning'].includes(formData.studentClassification) &&
+      !profile.student_number
+    ) {
       if (!formData.studentNumber?.trim()) {
         setError('Enter your existing student ID to continue.')
         return
@@ -244,12 +260,25 @@ export default function EnrollmentForm() {
         setError('Enter your student ID in the YYYY-NNNN format.')
         return
       }
-    }
 
-    // Validate current step before proceeding
-    if (!validateStep(currentStep)) {
-      setError('Please fill in all required fields correctly')
-      return
+      try {
+        setLoading(true)
+        const studentNumber = await saveOwnStudentNumberForEnrollment(
+          profile.user_id,
+          formData.studentNumber.trim()
+        )
+        setFormData((previous) => ({ ...previous, studentNumber }))
+      } catch (saveError) {
+        console.error('Error saving student ID:', saveError)
+        setError(
+          saveError instanceof Error
+            ? saveError.message
+            : 'Could not save your student ID. Please try again.'
+        )
+        return
+      } finally {
+        setLoading(false)
+      }
     }
 
     // Save progress after step 2 (create or update application)
@@ -279,11 +308,15 @@ export default function EnrollmentForm() {
   const validateStep = (step: number): boolean => {
     switch (step) {
       case 1:
-        // Step 1 is pre-filled from profile, always valid
-        return true
+        return Boolean(
+          formData.studentClassification &&
+          (!['old', 'returning'].includes(formData.studentClassification) ||
+            formData.studentNumber?.trim())
+        )
       case 2:
         return !!(
           formData.studentClassification &&
+          formData.academicStanding &&
           formData.academicYearId &&
           formData.semesterId &&
           formData.programId &&
@@ -312,8 +345,13 @@ export default function EnrollmentForm() {
     try {
       setLoading(true)
 
+      if (!formData.studentClassification || !formData.academicStanding) {
+        throw new Error('Choose your student classification and academic standing before continuing.')
+      }
+
       const applicationData = {
-        student_classification: formData.studentClassification as StudentClassification,
+        student_classification: formData.studentClassification,
+        academic_standing: formData.academicStanding,
         academic_year_id: formData.academicYearId,
         semester_id: formData.semesterId,
         program_id: formData.programId,

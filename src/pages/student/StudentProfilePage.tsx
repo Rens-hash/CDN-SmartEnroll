@@ -11,12 +11,14 @@ import { useAuth } from '../../lib/AuthContext'
 import { useEnrollment } from '../../hooks/useEnrollment'
 import { useProfile } from '../../hooks/useProfile'
 import { saveOwnStudentProfile } from '../../services/userService'
+import { StudentClassification } from '../../types'
 import { isStudentProfileComplete } from '../../utils/studentProfile'
 
 interface StudentProfileForm {
   firstName: string
   middleName: string
   lastName: string
+  studentClassification: StudentClassification | ''
   dateOfBirth: string
   gender: string
   civilStatus: string
@@ -32,6 +34,7 @@ const EMPTY_FORM: StudentProfileForm = {
   firstName: '',
   middleName: '',
   lastName: '',
+  studentClassification: '',
   dateOfBirth: '',
   gender: '',
   civilStatus: '',
@@ -68,6 +71,7 @@ export default function StudentProfilePage() {
       firstName: studentProfile?.first_name || String(metadata.given_name || nameParts[0] || ''),
       middleName: studentProfile?.middle_name || '',
       lastName: studentProfile?.last_name || String(metadata.family_name || nameParts.slice(1).join(' ') || ''),
+      studentClassification: studentProfile?.student_classification || '',
       dateOfBirth: studentProfile?.date_of_birth || '',
       gender: studentProfile?.gender || '',
       civilStatus: studentProfile?.civil_status || '',
@@ -88,6 +92,11 @@ export default function StudentProfilePage() {
     event.preventDefault()
     setError('')
     setSuccess('')
+
+    if (!form.studentClassification) {
+      setError('Choose your student classification before saving.')
+      return
+    }
 
     const requiredValues = [
       form.firstName,
@@ -114,6 +123,7 @@ export default function StudentProfilePage() {
     setSaving(true)
     try {
       await saveOwnStudentProfile(user.id, {
+        student_classification: form.studentClassification,
         first_name: form.firstName.trim(),
         middle_name: form.middleName.trim() || null,
         last_name: form.lastName.trim(),
@@ -209,6 +219,22 @@ export default function StudentProfilePage() {
                 value={user?.email || ''}
                 helperText="Email is managed by your sign-in provider."
                 disabled
+              />
+              <Select
+                label="Student classification"
+                value={form.studentClassification}
+                onChange={(event) =>
+                  updateForm({
+                    studentClassification: event.target.value as StudentClassification | '',
+                  })
+                }
+                options={[
+                  { value: 'new', label: 'New Student' },
+                  { value: 'old', label: 'Continuing Student (Old Student)' },
+                  { value: 'transferee', label: 'Transferee' },
+                  { value: 'returning', label: 'Returning Student' },
+                ]}
+                required
               />
               <Input
                 label="Date of birth"

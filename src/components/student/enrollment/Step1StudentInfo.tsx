@@ -1,30 +1,55 @@
 import React from 'react'
 import { Input } from '../../common/Input'
 import { EnrollmentFormData } from '../../../pages/student/EnrollmentForm'
+import { formatStudentClassification } from '../../../utils/format'
 
 interface Step1Props {
   formData: EnrollmentFormData
   updateFormData: (updates: Partial<EnrollmentFormData>) => void
 }
 
-export const Step1StudentInfo: React.FC<Step1Props> = ({ formData }) => {
+export const Step1StudentInfo: React.FC<Step1Props> = ({ formData, updateFormData }) => {
+  const canEnterExistingStudentId =
+    ['old', 'returning'].includes(formData.studentClassification) &&
+    !formData.studentNumber
+
   return (
     <div>
       <h3 className="text-xl font-semibold text-gray-900 mb-6">Student Information</h3>
       <p className="text-sm text-gray-600 mb-6">
-        Your personal information from your profile. If you need to update any information, please contact the registrar's office.
+        Your personal information comes from your profile. Update your student classification or other personal details in My Profile.
       </p>
 
       <div className="space-y-4">
         <Input
+          label="Student Classification"
+          value={formatStudentClassification(formData.studentClassification)}
+          disabled
+        />
+        <Input
           label="Student Number"
           value={formData.studentNumber || ''}
-          placeholder="Assigned after selecting your student classification"
-          disabled
+          onChange={(event) => updateFormData({ studentNumber: event.target.value.trim() })}
+          placeholder={
+            canEnterExistingStudentId
+              ? 'Enter your existing student ID'
+              : 'Assigned when you continue enrollment'
+          }
+          pattern={canEnterExistingStudentId ? '\\d{4}-\\d{4}' : undefined}
+          maxLength={canEnterExistingStudentId ? 9 : undefined}
+          required={canEnterExistingStudentId}
+          disabled={!canEnterExistingStudentId}
+          helperText={
+            canEnterExistingStudentId
+              ? 'Enter the student ID issued by Colegio de Naujan (format: YYYY-NNNN).'
+              : undefined
+          }
         />
         {!formData.studentNumber && (
           <p className="text-sm text-gray-500">
-            New and transferee students receive a new school ID when they continue. Continuing and returning students can enter their existing ID in the Academic Information step.
+            {canEnterExistingStudentId
+              ? 'Enter your existing student ID here before continuing.'
+              : 'New and transferee students receive a new school ID when they continue.'}
           </p>
         )}
 

@@ -1,5 +1,5 @@
 import { supabase } from '../lib/supabase'
-import { formatDate, formatFullName } from '../utils/format'
+import { formatDate, formatFullName, formatStudentClassification } from '../utils/format'
 
 /**
  * Get enrollment statistics report
@@ -244,6 +244,10 @@ export const formatEnrollmentDataForExport = (enrollments: any[]) => {
         )
       : 'N/A',
     'Student Number': enrollment.student?.student_number || 'N/A',
+    'Classification': enrollment.student_classification
+      ? formatStudentClassification(enrollment.student_classification)
+      : 'Not recorded',
+    'Academic Standing': enrollment.academic_standing || 'Not recorded',
     'Program': enrollment.program?.name || 'N/A',
     'Year Level': enrollment.year_level?.name || 'N/A',
     'Academic Year': enrollment.academic_year
@@ -263,6 +267,9 @@ export const formatEnrollmentDataForExport = (enrollments: any[]) => {
 export const formatStudentDataForExport = (students: any[]) => {
   return students.map((student) => ({
     'Student Number': student.student_number || 'Not Assigned',
+    'Student Classification': student.student_classification
+      ? formatStudentClassification(student.student_classification)
+      : 'Not recorded',
     'Last Name': student.last_name,
     'First Name': student.first_name,
     'Middle Name': student.middle_name || '',
@@ -359,6 +366,8 @@ type PrintableStudentProfile = {
 type PrintableEnrollment = {
   reference_number?: string | null
   status?: string | null
+  student_classification?: string | null
+  academic_standing?: string | null
   program?: { name?: string | null; code?: string | null } | null
   year_level?: { name?: string | null } | null
   semester?: { name?: string | null } | null
@@ -433,6 +442,7 @@ export const printStudentInformationForm = (
         <tr>${field('Student No.', student.student_number)}${field('Sex', student.gender)}</tr>
         <tr>${field('Course / Program', program, 3)}</tr>
         <tr>${field('Year Level', enrollment?.year_level?.name)}${field('Semester', enrollment?.semester?.name)}</tr>
+        <tr>${field('Classification', enrollment?.student_classification ? formatStudentClassification(enrollment.student_classification) : '')}${field('Academic Standing', enrollment?.academic_standing)}</tr>
         <tr>${field('Major', '', 3)}</tr>
         <tr>${field('Academic Year', academicYear)}${field('Reference No.', enrollment?.reference_number)}</tr>
         <tr>${field('Status', enrollment?.status, 3)}</tr>

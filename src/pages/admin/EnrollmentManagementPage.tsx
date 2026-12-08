@@ -656,6 +656,12 @@ export default function EnrollmentManagementPage() {
                       </p>
                     </div>
                     <div>
+                      <label className="text-gray-600">Academic Standing</label>
+                      <p className="text-gray-900 capitalize">
+                        {selectedApplication.academic_standing || 'Not recorded'}
+                      </p>
+                    </div>
+                    <div>
                       <label className="text-gray-600">Total Units</label>
                       <p className="text-gray-900">{selectedApplication.total_units}</p>
                     </div>

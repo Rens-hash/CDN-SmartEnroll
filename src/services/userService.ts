@@ -1,8 +1,9 @@
 import { supabase } from '../lib/supabase'
-import { StudentProfile, AdminProfile } from '../types'
+import { StudentProfile, AdminProfile, StudentClassification } from '../types'
 import { isValidStudentNumber } from '../utils/validation'
 
 type StudentProfileDetails = {
+  student_classification: StudentClassification
   first_name: string
   middle_name: string | null
   last_name: string

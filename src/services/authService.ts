@@ -1,5 +1,5 @@
 import { supabase } from '../lib/supabase'
-import { UserRole, StudentProfile, AdminProfile } from '../types'
+import { UserRole, StudentProfile, AdminProfile, StudentClassification } from '../types'
 
 export interface SignUpData {
   email: string
@@ -12,6 +12,7 @@ export interface SignUpData {
 }
 
 export interface StudentRegistrationData extends SignUpData {
+  studentClassification: StudentClassification
   dateOfBirth: string
   gender: string
   civilStatus: string
@@ -122,6 +123,7 @@ const createStudentProfile = async (data: StudentProfileRegistrationData, userId
     .from('student_profiles')
     .insert({
       user_id: userId,
+      student_classification: data.studentClassification,
       first_name: data.firstName,
       middle_name: data.middleName,
       last_name: data.lastName,

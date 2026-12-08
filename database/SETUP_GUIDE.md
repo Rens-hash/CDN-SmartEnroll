@@ -111,7 +111,7 @@ This creates all tables, relationships, indexes, triggers, and functions.
 2. Copy and paste the contents of `database/migrations/006_auto_student_number_on_enrollment.sql`
 3. Click **Run**
 4. New and transferee students will receive the next available `YYYY-NNNN` number
-   for the current year after saving their enrollment classification.
+   for the current year after saving their enrollment.
 
 ### 3.7. Enable Google Student Registration
 
@@ -153,6 +153,14 @@ This creates all tables, relationships, indexes, triggers, and functions.
 2. Run `database/migrations/011_fix_academic_years_and_reference_numbers.sql`.
 3. This enforces a single active academic year and prevents duplicate enrollment
    reference numbers when students submit applications.
+
+### 3.11. Store Student Classification and Academic Standing
+
+1. Copy and run `database/migrations/012_student_classification_and_academic_standing.sql`.
+2. Existing profiles are backfilled from their latest enrollment application when possible.
+   Students without a prior classification will be asked to complete it in their profile.
+3. Existing enrollment applications keep academic standing blank because no reliable
+   historical value exists; new applications ask students to choose `Regular` or `Irregular`.
 
 ## Step 4: Configure Email OTP Confirmation
 

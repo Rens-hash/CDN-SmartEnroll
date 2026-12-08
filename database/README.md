@@ -17,7 +17,8 @@ database/
 │   ├── 008_notification_workflows.sql # Adds in-app notification workflows
 │   ├── 009_landing_page_content.sql # Enables admin-managed homepage content and news
 │   ├── 010_landing_hero_image.sql # Adds landing-page hero image settings
-│   └── 011_fix_academic_years_and_reference_numbers.sql # Keeps active years and submission references unique
+│   ├── 011_fix_academic_years_and_reference_numbers.sql # Keeps active years and submission references unique
+│   └── 012_student_classification_and_academic_standing.sql # Stores profile classification and enrollment standing
 ├── seeds/
 │   ├── 001_base_data.sql           # Base data (semesters, programs, etc.)
 │   └── 002_admin_user.sql          # Local admin and registrar accounts
@@ -50,7 +51,7 @@ Do not use these passwords on a shared or production project.
 ### Hosted Supabase
 
 1. **Read** [`SETUP_GUIDE.md`](./SETUP_GUIDE.md) for complete setup instructions
-2. **Run** migrations in order (001 through 011)
+2. **Run** migrations in order (001 through 012)
 3. **Seed** base data (001_base_data.sql)
 4. **Create** admin and registrar Auth users with secure, unique passwords
 
@@ -150,6 +151,9 @@ database/migrations/010_landing_hero_image.sql
 
 # 11. Keep one active academic year and generate unique submission references
 database/migrations/011_fix_academic_years_and_reference_numbers.sql
+
+# 12. Store student classification on profiles and academic standing on enrollments
+database/migrations/012_student_classification_and_academic_standing.sql
 ```
 
 ### Google student registration

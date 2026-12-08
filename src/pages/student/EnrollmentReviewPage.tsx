@@ -326,6 +326,14 @@ export default function EnrollmentReviewPage() {
             </div>
             <div>
               <label className="text-sm font-medium text-gray-700 mb-1">
+                Academic Standing
+              </label>
+              <p className="text-gray-900 capitalize">
+                {currentApplication.academic_standing || 'Not recorded'}
+              </p>
+            </div>
+            <div>
+              <label className="text-sm font-medium text-gray-700 mb-1">
                 Academic Year
               </label>
               <p className="text-gray-900">

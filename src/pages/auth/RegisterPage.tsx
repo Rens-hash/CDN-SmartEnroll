@@ -16,6 +16,7 @@ import {
   StudentProfileRegistrationData,
   verifyStudentRegistration,
 } from '../../services/authService'
+import { StudentClassification } from '../../types'
 import {
   UserPlus,
   ArrowLeft,
@@ -40,6 +41,7 @@ export default function RegisterPage() {
     firstName: '',
     middleName: '',
     lastName: '',
+    studentClassification: '' as StudentClassification | '',
     email: '',
     contactNumber: '',
     dateOfBirth: '',
@@ -64,21 +66,28 @@ export default function RegisterPage() {
   const [isGoogleRegistration, setIsGoogleRegistration] = useState(false)
   const [checkingGoogleAccount, setCheckingGoogleAccount] = useState(false)
 
-  const getStudentProfileData = (): StudentProfileRegistrationData => ({
-    email: formData.email,
-    firstName: formData.firstName,
-    middleName: formData.middleName,
-    lastName: formData.lastName,
-    contactNumber: formData.contactNumber,
-    dateOfBirth: formData.dateOfBirth,
-    gender: formData.gender,
-    civilStatus: formData.civilStatus,
-    nationality: formData.nationality,
-    address: formData.address,
-    city: formData.city,
-    province: formData.province,
-    postalCode: formData.postalCode,
-  })
+  const getStudentProfileData = (): StudentProfileRegistrationData => {
+    if (!formData.studentClassification) {
+      throw new Error('Choose your student classification to continue.')
+    }
+
+    return {
+      email: formData.email,
+      firstName: formData.firstName,
+      middleName: formData.middleName,
+      lastName: formData.lastName,
+      studentClassification: formData.studentClassification,
+      contactNumber: formData.contactNumber,
+      dateOfBirth: formData.dateOfBirth,
+      gender: formData.gender,
+      civilStatus: formData.civilStatus,
+      nationality: formData.nationality,
+      address: formData.address,
+      city: formData.city,
+      province: formData.province,
+      postalCode: formData.postalCode,
+    }
+  }
 
   const getRegistrationData = (): StudentRegistrationData => ({
     ...getStudentProfileData(),
@@ -164,6 +173,7 @@ export default function RegisterPage() {
     if (!formData.firstName.trim()) newErrors.firstName = 'First name is required'
     if (!formData.lastName.trim()) newErrors.lastName = 'Last name is required'
     if (!formData.email.trim()) newErrors.email = 'Email is required'
+    if (!formData.studentClassification) newErrors.studentClassification = 'Student classification is required'
     if (!formData.contactNumber.trim()) newErrors.contactNumber = 'Contact number is required'
     if (!formData.dateOfBirth) newErrors.dateOfBirth = 'Date of birth is required'
     if (!formData.gender) newErrors.gender = 'Gender is required'
@@ -463,6 +473,24 @@ export default function RegisterPage() {
                   error={errors.lastName}
                   required
                   className={FIELD_CLASS}
+                />
+              </div>
+
+              <div className="mt-4">
+                <Select
+                  name="studentClassification"
+                  label="Student Classification"
+                  value={formData.studentClassification}
+                  onChange={handleChange}
+                  error={errors.studentClassification}
+                  required
+                  className={FIELD_CLASS}
+                  options={[
+                    { value: 'new', label: 'New Student' },
+                    { value: 'old', label: 'Continuing Student (Old Student)' },
+                    { value: 'transferee', label: 'Transferee' },
+                    { value: 'returning', label: 'Returning Student' },
+                  ]}
                 />
               </div>
 

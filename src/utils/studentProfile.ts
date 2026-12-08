@@ -3,6 +3,7 @@ import type { StudentProfile } from '../types'
 const REQUIRED_PROFILE_FIELDS: Array<keyof StudentProfile> = [
   'first_name',
   'last_name',
+  'student_classification',
   'date_of_birth',
   'gender',
   'civil_status',

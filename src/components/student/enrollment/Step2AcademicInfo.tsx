@@ -56,42 +56,32 @@ export const Step2AcademicInfo: React.FC<Step2Props> = ({ formData, updateFormDa
     return <Loading message="Loading academic information..." />
   }
 
-  const showTransfereeFields = formData.studentClassification === 'transferee' || formData.studentClassification === 'returning'
+  const showTransfereeFields =
+    formData.studentClassification === 'transferee' ||
+    formData.studentClassification === 'returning'
 
   return (
     <div>
       <h3 className="text-xl font-semibold text-gray-900 mb-6">Academic Information</h3>
       
       <div className="space-y-4">
-        {/* Student Classification */}
         <Select
-          label="Student Classification"
-          value={formData.studentClassification}
-          onChange={(e) => updateFormData({ studentClassification: e.target.value as any })}
+          label="Academic Standing"
+          value={formData.academicStanding}
+          onChange={(e) => {
+            if (e.target.value === 'regular' || e.target.value === 'irregular') {
+              updateFormData({ academicStanding: e.target.value })
+            }
+          }}
           required
           options={[
-            { value: 'new', label: 'New Student' },
-            { value: 'old', label: 'Continuing Student (Old Student)' },
-            { value: 'transferee', label: 'Transferee' },
-            { value: 'returning', label: 'Returning Student' },
+            { value: 'regular', label: 'Regular' },
+            { value: 'irregular', label: 'Irregular' },
           ]}
         />
         <p className="text-sm text-gray-500">
-          New and transferee students are assigned a school ID when they continue. Continuing and returning students keep their existing ID; enter it below if it is missing from your profile.
+          Select whether you are enrolling as a regular or irregular student.
         </p>
-
-        {['old', 'returning'].includes(formData.studentClassification) && !formData.studentNumber && (
-          <Input
-            label="Existing Student ID"
-            value={formData.studentNumber || ''}
-            onChange={(e) => updateFormData({ studentNumber: e.target.value.trim() })}
-            placeholder="e.g., 2024-0123"
-            pattern="\d{4}-\d{4}"
-            maxLength={9}
-            required
-            helperText="Enter the student ID issued by Colegio de Naujan (format: YYYY-NNNN)."
-          />
-        )}
 
         {/* Academic Year */}
         <div>
