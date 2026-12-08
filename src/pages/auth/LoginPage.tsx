@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../../lib/AuthContext'
+import { signInWithGoogle } from '../../services/authService'
 import { Input } from '../../components/common/Input'
 import { Button } from '../../components/common/Button'
 import AnimatedBackground from '../../components/common/AnimatedBackground'
-import { LogIn, ArrowLeft, GraduationCap, Mail, Lock, Eye, EyeOff, ShieldCheck } from 'lucide-react'
+import { LogIn, ArrowLeft, GraduationCap, Mail, Lock, Eye, EyeOff, ShieldCheck, Loader2 } from 'lucide-react'
 
 export default function LoginPage() {
   const navigate = useNavigate()
@@ -14,6 +15,7 @@ export default function LoginPage() {
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [loading, setLoading] = useState(false)
+  const [googleLoading, setGoogleLoading] = useState(false)
   const [error, setError] = useState('')
   const [successMessage, setSuccessMessage] = useState('')
 
@@ -39,6 +41,8 @@ export default function LoginPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (loading || googleLoading) return
+
     setError('')
     setSuccessMessage('')
     setLoading(true)
@@ -50,6 +54,21 @@ export default function LoginPage() {
       setError(err.message || 'Failed to sign in. Please check your credentials.')
     } finally {
       setLoading(false)
+    }
+  }
+
+  const handleGoogleSignIn = async () => {
+    if (loading || googleLoading) return
+
+    setError('')
+    setSuccessMessage('')
+    setGoogleLoading(true)
+
+    try {
+      await signInWithGoogle(`${window.location.origin}/login`)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not start Google sign-in')
+      setGoogleLoading(false)
     }
   }
 
@@ -161,12 +180,35 @@ export default function LoginPage() {
               type="submit"
               variant="primary"
               className="mt-1 w-full rounded-xl bg-gradient-to-r from-secondary-300 via-secondary-400 to-secondary-500 py-3 !text-primary-950 shadow-lg shadow-secondary-500/20 transition-transform hover:-translate-y-0.5 hover:brightness-105"
-              loading={loading}
+              loading={loading || googleLoading}
               icon={LogIn}
             >
               Sign In
             </Button>
           </form>
+
+          <div className="relative my-5 flex items-center">
+            <div className="h-px flex-1 bg-white/10" />
+            <span className="px-3 text-xs uppercase tracking-wider text-primary-200/80">
+              or continue with
+            </span>
+            <div className="h-px flex-1 bg-white/10" />
+          </div>
+          <button
+            type="button"
+            onClick={handleGoogleSignIn}
+            disabled={loading || googleLoading}
+            className="relative flex w-full items-center justify-center gap-3 rounded-xl border border-white/20 bg-white/10 px-4 py-3 font-semibold text-white transition-colors hover:bg-white/15 focus:outline-none focus:ring-2 focus:ring-secondary-300/70 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {googleLoading ? (
+              <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
+            ) : (
+              <span className="grid h-6 w-6 place-items-center rounded-full bg-white text-sm font-bold text-primary-700">
+                G
+              </span>
+            )}
+            Continue with Google
+          </button>
 
           <div className="relative mt-7 border-t border-white/10 pt-6 text-center">
             <p className="text-sm text-primary-100">
