@@ -234,7 +234,7 @@ export default function LandingPage() {
               key={`${image}-${index}`}
               src={image}
               alt=""
-              className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ease-out ${
+              className={`absolute inset-0 h-full w-full scale-105 object-cover blur-[3px] transition-opacity duration-1000 ease-out ${
                 index === activeHero ? 'opacity-100' : 'opacity-0'
               }`}
             />
