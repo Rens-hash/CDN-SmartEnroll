@@ -224,7 +224,7 @@ export default function LandingPage() {
       </header>
 
       {/* ===== Hero ===== */}
-      <section className="relative mx-auto flex min-h-screen max-w-7xl flex-col items-center justify-center px-4 pt-28 pb-16 text-center sm:px-6 lg:items-end lg:text-right lg:px-8">
+      <section className="relative mx-auto flex min-h-screen max-w-7xl flex-col items-center justify-center px-4 pt-28 pb-4 text-center sm:px-6 sm:pb-16 lg:items-end lg:text-right lg:px-8">
         <div
           className="pointer-events-none absolute inset-y-0 left-1/2 hidden w-screen -translate-x-1/2 overflow-hidden sm:block"
           aria-hidden="true"
@@ -308,8 +308,24 @@ export default function LandingPage() {
           ))}
         </div>
 
+        <div
+          className="relative z-10 mt-8 h-[40svh] min-h-60 w-full max-w-4xl sm:hidden"
+          aria-hidden="true"
+        >
+          {heroImages.map((image, index) => (
+            <img
+              key={`mobile-${image}-${index}`}
+              src={image}
+              alt=""
+              className={`absolute inset-0 h-full w-full object-contain object-[center_20%] transition-opacity duration-300 ease-out ${
+                index === activeHero ? 'opacity-100' : 'opacity-0'
+              }`}
+            />
+          ))}
+        </div>
+
         {heroImages.length > 1 && (
-          <div className="relative z-10 mt-10 flex items-center justify-center gap-2">
+          <div className="relative z-10 mt-3 flex items-center justify-center gap-2 sm:mt-10">
             {heroImages.map((_, index) => (
               <button
                 key={`hero-dot-${index}`}
@@ -326,28 +342,12 @@ export default function LandingPage() {
             ))}
           </div>
         )}
-
-        <div
-          className="relative z-10 mt-8 h-[24svh] min-h-40 w-full max-w-xl sm:hidden"
-          aria-hidden="true"
-        >
-          {heroImages.map((image, index) => (
-            <img
-              key={`mobile-${image}-${index}`}
-              src={image}
-              alt=""
-              className={`absolute inset-0 h-full w-full object-contain object-[center_20%] transition-opacity duration-300 ease-out ${
-                index === activeHero ? 'opacity-100' : 'opacity-0'
-              }`}
-            />
-          ))}
-        </div>
       </section>
 
       {/* ===== LPT Achievement ===== */}
       <section
         id="lpt-achievement"
-        className="relative mx-auto max-w-7xl scroll-mt-24 px-4 pt-16 pb-20 sm:px-6 lg:px-8"
+        className="relative mx-auto max-w-7xl scroll-mt-24 px-4 pt-4 pb-20 sm:px-6 sm:pt-16 lg:px-8"
       >
         <div className="glass-card relative overflow-hidden rounded-[2rem] border-secondary-300/30 bg-gradient-to-br from-primary-800/80 via-primary-900/70 to-primary-950/90 p-8 shadow-2xl shadow-black/20 sm:p-12">
           <div className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-secondary-400/15 blur-3xl" />
