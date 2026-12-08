@@ -549,9 +549,17 @@ export default function EnrollmentForm() {
           </div>
         </div>
 
-        {/* Error Alert */}
+        {/* Floating error alert stays visible while students scroll the form. */}
         {error && (
-          <Alert variant="error" message={error} onClose={() => setError('')} className="mb-6" />
+          <div
+            role="alert"
+            aria-live="assertive"
+            className="pointer-events-none fixed inset-x-0 top-3 z-[60] px-3 pt-[env(safe-area-inset-top)] sm:px-6"
+          >
+            <div className="pointer-events-auto mx-auto max-w-4xl shadow-lg">
+              <Alert variant="error" message={error} onClose={() => setError('')} />
+            </div>
+          </div>
         )}
 
         {/* Form Content */}
