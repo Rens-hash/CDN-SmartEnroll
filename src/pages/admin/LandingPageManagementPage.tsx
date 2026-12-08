@@ -19,7 +19,7 @@ import type {
   LandingNewsItem,
   LandingPageContent,
 } from '../../types/landingPage'
-import { Edit, Trash2, X } from 'lucide-react'
+import { Edit, Save, Trash2, X } from 'lucide-react'
 
 const EMPTY_NEWS_FORM: LandingNewsInput = {
   tag: '',
@@ -266,8 +266,25 @@ export default function LandingPageManagementPage() {
           </p>
         </div>
 
-        {error && <Alert variant="error" message={error} />}
-        {success && <Alert variant="success" message={success} />}
+        {(error || success) && (
+          <div className="fixed inset-x-4 top-20 z-[60] mx-auto max-w-3xl" aria-live="polite">
+            {error ? (
+              <Alert
+                variant="error"
+                message={error}
+                onClose={() => setError('')}
+                className="shadow-xl"
+              />
+            ) : (
+              <Alert
+                variant="success"
+                message={success}
+                onClose={() => setSuccess('')}
+                className="shadow-xl"
+              />
+            )}
+          </div>
+        )}
 
         <div className="flex flex-wrap gap-2" role="tablist" aria-label="Landing page management">
           {[
@@ -317,7 +334,7 @@ export default function LandingPageManagementPage() {
             </Button>
           </Card>
         ) : activeTab === 'content' ? (
-          <form className="space-y-6" onSubmit={handleSaveContent}>
+          <form id="landing-page-content-form" className="space-y-6" onSubmit={handleSaveContent}>
             <Card title="Hero and campus photo">
               <div className="grid gap-4 md:grid-cols-2">
                 <TextField
@@ -490,12 +507,6 @@ export default function LandingPageManagementPage() {
                 <TextField label="Map search location" value={content.contact.mapsQuery} onChange={(value) => updateContact({ mapsQuery: value })} />
               </div>
             </Card>
-
-            <div className="flex justify-end">
-              <Button type="submit" disabled={saving}>
-                {saving ? 'Saving…' : 'Save Page Content'}
-              </Button>
-            </div>
           </form>
         ) : (
           <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
@@ -628,6 +639,18 @@ export default function LandingPageManagementPage() {
               )}
             </Card>
           </div>
+        )}
+
+        {loaded && !loading && activeTab === 'content' && (
+          <Button
+            type="submit"
+            form="landing-page-content-form"
+            icon={Save}
+            className="fixed bottom-4 right-4 z-50 shadow-xl sm:bottom-6 sm:right-6"
+            disabled={saving}
+          >
+            {saving ? 'Saving…' : 'Save Page Content'}
+          </Button>
         )}
 
       </div>
