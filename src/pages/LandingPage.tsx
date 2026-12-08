@@ -224,7 +224,7 @@ export default function LandingPage() {
       </header>
 
       {/* ===== Hero ===== */}
-      <section className="relative mx-auto flex min-h-screen max-w-7xl flex-col items-center justify-center px-4 pt-28 pb-16 text-center sm:px-6 lg:px-8">
+      <section className="relative mx-auto flex min-h-screen max-w-7xl flex-col items-center justify-center px-4 pt-28 pb-16 text-center sm:px-6 lg:items-end lg:text-right lg:px-8">
         <div
           className="pointer-events-none absolute inset-y-0 left-1/2 w-screen -translate-x-1/2 overflow-hidden"
           aria-hidden="true"
@@ -234,12 +234,12 @@ export default function LandingPage() {
               key={`${image}-${index}`}
               src={image}
               alt=""
-              className={`absolute inset-0 h-full w-full scale-105 object-cover blur-[3px] transition-opacity duration-1000 ease-out ${
+              className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ease-out ${
                 index === activeHero ? 'opacity-100' : 'opacity-0'
               }`}
             />
           ))}
-          <div className="absolute inset-0 bg-gradient-to-br from-primary-950/60 via-primary-950/50 to-primary-950/70" />
+          <div className="absolute inset-0 bg-gradient-to-l from-primary-950/85 via-primary-950/40 to-transparent" />
         </div>
 
         <span className="reveal mb-6 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-1.5 text-xs font-medium text-primary-100 backdrop-blur-sm sm:text-sm">
@@ -265,7 +265,7 @@ export default function LandingPage() {
         </p>
 
         <div
-          className="reveal mt-10 flex w-full flex-col items-center justify-center gap-3 sm:w-auto sm:flex-row sm:gap-4"
+          className="reveal mt-10 flex w-full flex-col items-center justify-center gap-3 sm:w-auto sm:flex-row sm:gap-4 lg:items-end lg:justify-end"
           style={{ animationDelay: '0.3s' }}
         >
           {isLoggedIn ? (
@@ -331,7 +331,7 @@ export default function LandingPage() {
       {/* ===== LPT Achievement ===== */}
       <section
         id="lpt-achievement"
-        className="relative mx-auto max-w-7xl scroll-mt-24 px-4 pb-20 sm:px-6 lg:px-8"
+        className="relative mx-auto max-w-7xl scroll-mt-24 px-4 pt-16 pb-20 sm:px-6 lg:px-8"
       >
         <div className="glass-card relative overflow-hidden rounded-[2rem] border-secondary-300/30 bg-gradient-to-br from-primary-800/80 via-primary-900/70 to-primary-950/90 p-8 shadow-2xl shadow-black/20 sm:p-12">
           <div className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-secondary-400/15 blur-3xl" />
