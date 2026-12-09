@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { AdminLayout } from '../../components/admin/AdminLayout'
 import { Card } from '../../components/common/Card'
+import { ClickableTableRow } from '../../components/common/ClickableTableRow'
 import { Button } from '../../components/common/Button'
 import { Input } from '../../components/common/Input'
 import { Badge } from '../../components/common/Badge'
@@ -179,7 +180,12 @@ export default function RequirementsManagementPage() {
                 </thead>
                 <tbody className="divide-y divide-gray-200">
                   {requirements.map((req) => (
-                    <tr key={req.id} className="hover:bg-gray-50">
+                    <ClickableTableRow
+                      key={req.id}
+                      onOpen={() => handleEdit(req)}
+                      ariaLabel={`View requirement details for ${req.name}`}
+                      className="hover:bg-gray-50"
+                    >
                       <td className="px-6 py-4">
                         <div>
                           <p className="text-sm font-medium text-gray-900">{req.name}</p>
@@ -246,7 +252,7 @@ export default function RequirementsManagementPage() {
                           </button>
                         </div>
                       </td>
-                    </tr>
+                    </ClickableTableRow>
                   ))}
                 </tbody>
               </table>

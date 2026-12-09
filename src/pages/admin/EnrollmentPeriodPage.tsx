@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { AdminLayout } from '../../components/admin/AdminLayout'
 import { Card } from '../../components/common/Card'
+import { ClickableTableRow } from '../../components/common/ClickableTableRow'
 import { Button } from '../../components/common/Button'
 import { Input } from '../../components/common/Input'
 import { Badge } from '../../components/common/Badge'
@@ -382,7 +383,12 @@ export default function EnrollmentPeriodPage() {
                       const durationDays = Math.ceil((endDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24))
                       
                       return (
-                        <tr key={period.id} className="hover:bg-gray-50">
+                        <ClickableTableRow
+                          key={period.id}
+                          onOpen={() => handleEditPeriod(period)}
+                          ariaLabel={`View enrollment period for ${period.academic_year?.year_start}-${period.academic_year?.year_end}`}
+                          className="hover:bg-gray-50"
+                        >
                           <td className="px-6 py-4">
                             <span className="text-sm font-medium text-gray-900">
                               {period.academic_year?.year_start}-{period.academic_year?.year_end} • {period.semester?.name}
@@ -432,7 +438,7 @@ export default function EnrollmentPeriodPage() {
                               </button>
                             </div>
                           </td>
-                        </tr>
+                        </ClickableTableRow>
                       )
                     })}
                   </tbody>
@@ -461,7 +467,12 @@ export default function EnrollmentPeriodPage() {
                   </thead>
                   <tbody className="divide-y divide-gray-200">
                     {academicYears.map((year) => (
-                      <tr key={year.id} className="hover:bg-gray-50">
+                      <ClickableTableRow
+                        key={year.id}
+                        onOpen={() => handleEditYear(year)}
+                        ariaLabel={`View academic year ${year.year_start}-${year.year_end}`}
+                        className="hover:bg-gray-50"
+                      >
                         <td className="px-6 py-4">
                           <span className="text-sm font-medium text-gray-900">{year.year_start}-{year.year_end}</span>
                         </td>
@@ -498,7 +509,7 @@ export default function EnrollmentPeriodPage() {
                             </button>
                           </div>
                         </td>
-                      </tr>
+                      </ClickableTableRow>
                     ))}
                   </tbody>
                 </table>

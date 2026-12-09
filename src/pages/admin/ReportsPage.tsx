@@ -1,6 +1,7 @@
-import { useState, useEffect } from 'react'
+import { Fragment, useState, useEffect } from 'react'
 import { AdminLayout } from '../../components/admin/AdminLayout'
 import { Card } from '../../components/common/Card'
+import { ClickableTableRow } from '../../components/common/ClickableTableRow'
 import { Button } from '../../components/common/Button'
 import { Select } from '../../components/common/Select'
 import { Loading } from '../../components/common/Loading'
@@ -26,6 +27,7 @@ export default function ReportsPage() {
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
   const [reportData, setReportData] = useState<any[]>([])
+  const [selectedReportRowId, setSelectedReportRowId] = useState<string | null>(null)
 
   // Filters
   const [programs, setPrograms] = useState<any[]>([])
@@ -65,6 +67,7 @@ export default function ReportsPage() {
   const handleGenerateReport = async () => {
     setError('')
     setSuccess('')
+    setSelectedReportRowId(null)
     setLoading(true)
 
     try {
@@ -470,21 +473,51 @@ export default function ReportsPage() {
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-gray-200">
-                        {reportData.map((item, index) => (
-                          <tr key={index} className="hover:bg-gray-50">
-                            <td className="px-4 py-3">{item.reference_number || 'N/A'}</td>
-                            <td className="px-4 py-3">
-                              {item.student ? `${item.student.first_name} ${item.student.last_name}` : 'N/A'}
-                            </td>
-                            <td className="px-4 py-3">{item.program?.name || 'N/A'}</td>
-                            <td className="px-4 py-3">{item.year_level?.name || 'N/A'}</td>
-                            <td className="px-4 py-3">{item.status}</td>
-                            <td className="px-4 py-3">{item.total_units || 0}</td>
-                            <td className="px-4 py-3">
-                              {item.submitted_at ? formatDate(item.submitted_at) : 'N/A'}
-                            </td>
-                          </tr>
-                        ))}
+                        {reportData.map((item) => {
+                          const rowId = `enrollment-${item.id}`
+                          const isSelected = selectedReportRowId === rowId
+                          return (
+                            <Fragment key={item.id}>
+                              <ClickableTableRow
+                                onOpen={() => setSelectedReportRowId(isSelected ? null : rowId)}
+                                ariaLabel={`View enrollment report details for ${item.reference_number || 'application'}`}
+                                className="hover:bg-gray-50"
+                              >
+                                <td className="px-4 py-3">{item.reference_number || 'N/A'}</td>
+                                <td className="px-4 py-3">
+                                  {item.student ? `${item.student.first_name} ${item.student.last_name}` : 'N/A'}
+                                </td>
+                                <td className="px-4 py-3">{item.program?.name || 'N/A'}</td>
+                                <td className="px-4 py-3">{item.year_level?.name || 'N/A'}</td>
+                                <td className="px-4 py-3">{item.status}</td>
+                                <td className="px-4 py-3">{item.total_units || 0}</td>
+                                <td className="px-4 py-3">
+                                  {item.submitted_at ? formatDate(item.submitted_at) : 'N/A'}
+                                </td>
+                              </ClickableTableRow>
+                              {isSelected && (
+                                <tr>
+                                  <td colSpan={7} className="bg-blue-50 px-4 py-3">
+                                    <div
+                                      role="region"
+                                      aria-label={`Enrollment details for ${item.reference_number || 'application'}`}
+                                      className="grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-4"
+                                    >
+                                      <p><span className="font-medium">Student ID:</span> {item.student?.student_number || 'N/A'}</p>
+                                      <p><span className="font-medium">Program:</span> {item.program?.code || 'N/A'}</p>
+                                      <p><span className="font-medium">Semester:</span> {item.semester?.name || 'N/A'}</p>
+                                      <p><span className="font-medium">Academic Year:</span> {item.academic_year ? `${item.academic_year.year_start}-${item.academic_year.year_end}` : 'N/A'}</p>
+                                      <p><span className="font-medium">Classification:</span> {item.student_classification || 'N/A'}</p>
+                                      <p><span className="font-medium">Academic Standing:</span> {item.academic_standing || 'N/A'}</p>
+                                      <p><span className="font-medium">Created:</span> {item.created_at ? formatDate(item.created_at) : 'N/A'}</p>
+                                      <p><span className="font-medium">Submitted:</span> {item.submitted_at ? formatDate(item.submitted_at) : 'N/A'}</p>
+                                    </div>
+                                  </td>
+                                </tr>
+                              )}
+                            </Fragment>
+                          )
+                        })}
                       </tbody>
                     </table>
                   )}
@@ -501,15 +534,44 @@ export default function ReportsPage() {
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-gray-200">
-                        {reportData.map((item, index) => (
-                          <tr key={index} className="hover:bg-gray-50">
-                            <td className="px-4 py-3">{item.student_number || 'Not Assigned'}</td>
-                            <td className="px-4 py-3">{`${item.first_name} ${item.last_name}`}</td>
-                            <td className="px-4 py-3">{item.user?.email || 'N/A'}</td>
-                            <td className="px-4 py-3">{item.contact_number || 'N/A'}</td>
-                            <td className="px-4 py-3">{item.user?.is_active ? 'Active' : 'Inactive'}</td>
-                          </tr>
-                        ))}
+                        {reportData.map((item) => {
+                          const rowId = `student-${item.id}`
+                          const isSelected = selectedReportRowId === rowId
+                          return (
+                            <Fragment key={item.id}>
+                              <ClickableTableRow
+                                onOpen={() => setSelectedReportRowId(isSelected ? null : rowId)}
+                                ariaLabel={`View student report details for ${item.first_name} ${item.last_name}`}
+                                className="hover:bg-gray-50"
+                              >
+                                <td className="px-4 py-3">{item.student_number || 'Not Assigned'}</td>
+                                <td className="px-4 py-3">{`${item.first_name} ${item.last_name}`}</td>
+                                <td className="px-4 py-3">{item.user?.email || 'N/A'}</td>
+                                <td className="px-4 py-3">{item.contact_number || 'N/A'}</td>
+                                <td className="px-4 py-3">{item.user?.is_active ? 'Active' : 'Inactive'}</td>
+                              </ClickableTableRow>
+                              {isSelected && (
+                                <tr>
+                                  <td colSpan={5} className="bg-blue-50 px-4 py-3">
+                                    <div
+                                      role="region"
+                                      aria-label={`Student details for ${item.first_name} ${item.last_name}`}
+                                      className="grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-4"
+                                    >
+                                      <p><span className="font-medium">Middle Name:</span> {item.middle_name || 'N/A'}</p>
+                                      <p><span className="font-medium">Date of Birth:</span> {item.date_of_birth ? formatDate(item.date_of_birth) : 'N/A'}</p>
+                                      <p><span className="font-medium">Gender:</span> {item.gender || 'N/A'}</p>
+                                      <p><span className="font-medium">Civil Status:</span> {item.civil_status || 'N/A'}</p>
+                                      <p><span className="font-medium">Nationality:</span> {item.nationality || 'N/A'}</p>
+                                      <p><span className="font-medium">Address:</span> {[item.address, item.city, item.province, item.postal_code].filter(Boolean).join(', ') || 'N/A'}</p>
+                                      <p><span className="font-medium">Registered:</span> {item.created_at ? formatDate(item.created_at) : 'N/A'}</p>
+                                    </div>
+                                  </td>
+                                </tr>
+                              )}
+                            </Fragment>
+                          )
+                        })}
                       </tbody>
                     </table>
                   )}

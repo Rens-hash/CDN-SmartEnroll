@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { AdminLayout } from '../../components/admin/AdminLayout'
 import { Card } from '../../components/common/Card'
+import { ClickableTableRow } from '../../components/common/ClickableTableRow'
 import { Button } from '../../components/common/Button'
 import { Input } from '../../components/common/Input'
 import { Select } from '../../components/common/Select'
@@ -418,7 +419,12 @@ export default function EnrollmentManagementPage() {
                   </thead>
                   <tbody className="bg-white divide-y divide-gray-200">
                     {applications.map((app) => (
-                      <tr key={app.id} className="hover:bg-gray-50">
+                      <ClickableTableRow
+                        key={app.id}
+                        onOpen={() => handleViewApplication(app)}
+                        ariaLabel={`View enrollment details for ${app.reference_number || 'application'}`}
+                        className="hover:bg-gray-50"
+                      >
                         <td className="px-6 py-4 whitespace-nowrap">
                           <span className="text-sm font-mono font-medium text-gray-900">
                             {app.reference_number}
@@ -474,7 +480,7 @@ export default function EnrollmentManagementPage() {
                             </button>
                           </div>
                         </td>
-                      </tr>
+                      </ClickableTableRow>
                     ))}
                   </tbody>
                 </table>

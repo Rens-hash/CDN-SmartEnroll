@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { AdminLayout } from '../../components/admin/AdminLayout'
 import { Card } from '../../components/common/Card'
+import { ClickableTableRow } from '../../components/common/ClickableTableRow'
 import { Button } from '../../components/common/Button'
 import { Input } from '../../components/common/Input'
 import { Select } from '../../components/common/Select'
@@ -283,7 +284,12 @@ export default function ProgramManagementPage() {
                   </thead>
                   <tbody className="divide-y divide-gray-200">
                     {programs.map((prog) => (
-                      <tr key={prog.id} className="hover:bg-gray-50">
+                      <ClickableTableRow
+                        key={prog.id}
+                        onOpen={() => handleEditProgram(prog)}
+                        ariaLabel={`View program details for ${prog.name}`}
+                        className="hover:bg-gray-50"
+                      >
                         <td className="px-6 py-4">
                           <span className="text-sm font-mono font-medium text-gray-900">{prog.code}</span>
                         </td>
@@ -331,7 +337,7 @@ export default function ProgramManagementPage() {
                             </button>
                           </div>
                         </td>
-                      </tr>
+                      </ClickableTableRow>
                     ))}
                   </tbody>
                 </table>
@@ -370,7 +376,12 @@ export default function ProgramManagementPage() {
                   </thead>
                   <tbody className="divide-y divide-gray-200">
                     {departments.map((dept) => (
-                      <tr key={dept.id} className="hover:bg-gray-50">
+                      <ClickableTableRow
+                        key={dept.id}
+                        onOpen={() => handleEditDepartment(dept)}
+                        ariaLabel={`View department details for ${dept.name}`}
+                        className="hover:bg-gray-50"
+                      >
                         <td className="px-6 py-4">
                           <span className="text-sm font-mono font-medium text-gray-900">{dept.code}</span>
                         </td>
@@ -400,7 +411,7 @@ export default function ProgramManagementPage() {
                             </button>
                           </div>
                         </td>
-                      </tr>
+                      </ClickableTableRow>
                     ))}
                   </tbody>
                 </table>

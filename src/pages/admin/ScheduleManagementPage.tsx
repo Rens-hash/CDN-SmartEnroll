@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { AdminLayout } from '../../components/admin/AdminLayout'
 import { Card } from '../../components/common/Card'
+import { ClickableTableRow } from '../../components/common/ClickableTableRow'
 import { Button } from '../../components/common/Button'
 import { Input } from '../../components/common/Input'
 import { Select } from '../../components/common/Select'
@@ -424,7 +425,12 @@ export default function ScheduleManagementPage() {
                   </thead>
                   <tbody className="divide-y divide-gray-200">
                     {visibleSections.map((section) => (
-                      <tr key={section.id} className="hover:bg-gray-50">
+                      <ClickableTableRow
+                        key={section.id}
+                        onOpen={() => handleEditSection(section)}
+                        ariaLabel={`View section details for ${section.name}`}
+                        className="hover:bg-gray-50"
+                      >
                         <td className="px-6 py-4">
                           <span className="text-sm font-medium text-gray-900">{section.name}</span>
                         </td>
@@ -474,7 +480,7 @@ export default function ScheduleManagementPage() {
                             </button>
                           </div>
                         </td>
-                      </tr>
+                      </ClickableTableRow>
                     ))}
                   </tbody>
                 </table>
@@ -512,7 +518,12 @@ export default function ScheduleManagementPage() {
                   </thead>
                   <tbody className="divide-y divide-gray-200">
                     {visibleSchedules.map((schedule) => (
-                      <tr key={schedule.id} className="hover:bg-gray-50">
+                      <ClickableTableRow
+                        key={schedule.id}
+                        onOpen={() => handleEditSchedule(schedule)}
+                        ariaLabel={`View schedule details for ${schedule.subject?.code || 'schedule'}`}
+                        className="hover:bg-gray-50"
+                      >
                         <td className="px-6 py-4 text-sm font-medium text-gray-900">
                           {schedule.section?.name}
                         </td>
@@ -548,7 +559,7 @@ export default function ScheduleManagementPage() {
                             </button>
                           </div>
                         </td>
-                      </tr>
+                      </ClickableTableRow>
                     ))}
                   </tbody>
                 </table>

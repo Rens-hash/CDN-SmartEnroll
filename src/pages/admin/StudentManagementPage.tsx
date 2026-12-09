@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { AdminLayout } from '../../components/admin/AdminLayout'
 import { Card } from '../../components/common/Card'
+import { ClickableTableRow } from '../../components/common/ClickableTableRow'
 import { Button } from '../../components/common/Button'
 import { Input } from '../../components/common/Input'
 import { Badge } from '../../components/common/Badge'
@@ -349,7 +350,16 @@ export default function StudentManagementPage() {
                   </thead>
                   <tbody className="bg-white divide-y divide-gray-200">
                     {students.map((student) => (
-                      <tr key={student.id} className="hover:bg-gray-50">
+                      <ClickableTableRow
+                        key={student.id}
+                        onOpen={() => handleViewStudent(student)}
+                        ariaLabel={`View details for ${formatFullName(
+                          student.first_name,
+                          student.last_name,
+                          student.middle_name
+                        )}`}
+                        className="hover:bg-gray-50"
+                      >
                         <td className="px-6 py-4 whitespace-nowrap">
                           <div>
                             <div className="text-sm font-medium text-gray-900">
@@ -428,7 +438,7 @@ export default function StudentManagementPage() {
                             </button>
                           </div>
                         </td>
-                      </tr>
+                      </ClickableTableRow>
                     ))}
                   </tbody>
                 </table>

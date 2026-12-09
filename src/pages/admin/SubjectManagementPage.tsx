@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { AdminLayout } from '../../components/admin/AdminLayout'
 import { Card } from '../../components/common/Card'
+import { ClickableTableRow } from '../../components/common/ClickableTableRow'
 import { Button } from '../../components/common/Button'
 import { Input } from '../../components/common/Input'
 import { Badge } from '../../components/common/Badge'
@@ -227,7 +228,12 @@ export default function SubjectManagementPage() {
                 </thead>
                 <tbody className="divide-y divide-gray-200">
                   {visibleSubjects.map((subject) => (
-                    <tr key={subject.id} className="hover:bg-gray-50">
+                    <ClickableTableRow
+                      key={subject.id}
+                      onOpen={() => handleEdit(subject)}
+                      ariaLabel={`View subject details for ${subject.code}`}
+                      className="hover:bg-gray-50"
+                    >
                       <td className="px-6 py-4">
                         <span className="text-sm font-mono font-medium text-gray-900">{subject.code}</span>
                       </td>
@@ -271,7 +277,7 @@ export default function SubjectManagementPage() {
                           </button>
                         </div>
                       </td>
-                    </tr>
+                    </ClickableTableRow>
                   ))}
                 </tbody>
               </table>
