@@ -33,7 +33,7 @@ import { Plus, Edit, Trash2, CheckCircle, XCircle, X, Calendar, Clock, AlertTria
 import { formatTimeRange } from '../../services/scheduleService'
 
 export default function ScheduleManagementPage() {
-  const [activeTab, setActiveTab] = useState<'sections' | 'schedules'>('sections')
+  const [activeTab, setActiveTab] = useState<'sections' | 'schedules' | 'timetable'>('sections')
   const [sections, setSections] = useState<any[]>([])
   const [schedules, setSchedules] = useState<any[]>([])
   const [subjects, setSubjects] = useState<any[]>([])
@@ -202,17 +202,23 @@ export default function ScheduleManagementPage() {
     }
   }
 
-  const handleCreateSchedule = () => {
+  const handleCreateSchedule = (
+    dayOfWeek = 'Monday',
+    startTime = '08:00',
+    endTime = '09:00'
+  ) => {
     setEditMode(false)
     setSelectedSchedule(null)
     setScheduleForm({
-      section_id: sections[0]?.id || '',
+      section_id: sections.find((section) =>
+        !programFilter || section.program_id === programFilter
+      )?.id || '',
       subject_id: subjects[0]?.id || '',
       instructor_id: '',
       classroom_id: '',
-      day_of_week: 'Monday',
-      start_time: '08:00',
-      end_time: '09:00',
+      day_of_week: dayOfWeek,
+      start_time: startTime,
+      end_time: endTime,
     })
     setConflicts(null)
     setScheduleModalOpen(true)
@@ -319,6 +325,19 @@ export default function ScheduleManagementPage() {
   const visibleSchedules = schedules.filter((schedule) =>
     matchesProgram(schedule.section?.program_id)
   )
+  const weekDays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
+  const timeSlots = Array.from(new Map(
+    visibleSchedules.map((schedule) => {
+      const startTime = schedule.start_time?.slice(0, 5) || ''
+      const endTime = schedule.end_time?.slice(0, 5) || ''
+      return [`${startTime}-${endTime}`, { startTime, endTime }]
+    })
+  ).values())
+    .filter((slot) => slot.startTime && slot.endTime)
+    .sort((left, right) =>
+      left.startTime.localeCompare(right.startTime) ||
+      left.endTime.localeCompare(right.endTime)
+    )
 
   return (
     <AdminLayout>
@@ -335,10 +354,18 @@ export default function ScheduleManagementPage() {
           <Button
             variant="primary"
             icon={Plus}
-            onClick={activeTab === 'sections' ? handleCreateSection : handleCreateSchedule}
+            onClick={
+              activeTab === 'sections' || visibleSections.length === 0
+                ? handleCreateSection
+                : () => handleCreateSchedule()
+            }
             className="w-full sm:w-auto"
           >
-            Add {activeTab === 'sections' ? 'Section' : 'Schedule'}
+            {activeTab === 'sections'
+              ? 'Add Section'
+              : activeTab === 'schedules'
+                ? visibleSections.length > 0 ? 'Add Schedule' : 'Add Section'
+                : visibleSections.length > 0 ? 'Assign Class' : 'Add Section'}
           </Button>
         </div>
 
@@ -367,6 +394,16 @@ export default function ScheduleManagementPage() {
               }`}
             >
               Class Schedules ({schedules.length})
+            </button>
+            <button
+              onClick={() => setActiveTab('timetable')}
+              className={`shrink-0 whitespace-nowrap pb-4 px-2 font-medium transition-colors ${
+                activeTab === 'timetable'
+                  ? 'text-primary-600 border-b-2 border-primary-600'
+                  : 'text-gray-500 hover:text-gray-700'
+              }`}
+            >
+              Weekly Timetable
             </button>
           </div>
         </div>
@@ -486,7 +523,7 @@ export default function ScheduleManagementPage() {
                 </table>
               </div>
             )
-          ) : (
+          ) : activeTab === 'schedules' ? (
             /* Schedules Table */
             visibleSchedules.length === 0 ? (
               <div className="text-center py-12">
@@ -497,7 +534,7 @@ export default function ScheduleManagementPage() {
                     : 'No schedules found for this department'}
                 </p>
                 {schedules.length === 0 && (
-                  <Button variant="primary" icon={Plus} onClick={handleCreateSchedule}>
+                  <Button variant="primary" icon={Plus} onClick={() => handleCreateSchedule()}>
                     Add First Schedule
                   </Button>
                 )}
@@ -565,6 +602,118 @@ export default function ScheduleManagementPage() {
                 </table>
               </div>
             )
+          ) : visibleSchedules.length === 0 ? (
+            <div className="text-center py-12">
+              <Calendar className="w-16 h-16 text-gray-400 mx-auto mb-4" />
+              <p className="mb-4 text-gray-600">
+                No schedules available for this program yet.
+              </p>
+              <Button
+                variant="primary"
+                icon={Plus}
+                onClick={visibleSections.length > 0 ? () => handleCreateSchedule() : handleCreateSection}
+              >
+                {visibleSections.length > 0 ? 'Assign First Class' : 'Add Section First'}
+              </Button>
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <div className="mb-4">
+                <h3 className="font-semibold text-gray-900">Weekly Subject Assignments</h3>
+                <p className="text-sm text-gray-600">
+                  {programFilter
+                    ? `Showing ${programs.find((program) => program.id === programFilter)?.name || 'selected program'}`
+                    : 'Showing all programs'}
+                  . Click a class to edit its assignment or an empty slot to assign a class.
+                </p>
+              </div>
+              <table className="w-full min-w-[72rem] border-collapse">
+                <thead className="bg-gray-50">
+                  <tr>
+                    <th className="sticky left-0 z-10 border border-gray-200 bg-gray-50 px-3 py-3 text-left text-xs font-medium uppercase text-gray-600">
+                      Time
+                    </th>
+                    {weekDays.map((day) => (
+                      <th
+                        key={day}
+                        className="border border-gray-200 px-3 py-3 text-left text-xs font-medium uppercase text-gray-600"
+                      >
+                        {day}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {timeSlots.map((timeSlot) => (
+                    <tr key={`${timeSlot.startTime}-${timeSlot.endTime}`}>
+                      <th className="sticky left-0 z-10 whitespace-nowrap border border-gray-200 bg-gray-50 px-3 py-2 text-left text-xs font-medium text-gray-700">
+                        {formatTimeRange(timeSlot.startTime, timeSlot.endTime)}
+                      </th>
+                      {weekDays.map((day) => {
+                        const cellSchedules = visibleSchedules.filter((schedule) =>
+                          schedule.day_of_week === day &&
+                          schedule.start_time?.slice(0, 5) === timeSlot.startTime &&
+                          schedule.end_time?.slice(0, 5) === timeSlot.endTime
+                        )
+
+                        return (
+                          <td key={day} className="min-w-36 border border-gray-200 p-2 align-top">
+                            {cellSchedules.length > 0 ? (
+                              <div className="space-y-2">
+                                {cellSchedules.map((schedule) => {
+                                  const section = sections.find(
+                                    (item) => item.id === schedule.section_id
+                                  )
+                                  return (
+                                    <button
+                                      key={schedule.id}
+                                      type="button"
+                                      onClick={() => handleEditSchedule(schedule)}
+                                      className="block w-full rounded-md border border-primary-200 bg-primary-50 p-2 text-left text-xs transition-colors hover:bg-primary-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-600"
+                                      aria-label={`Edit ${schedule.subject?.code || 'subject'} assignment for ${section?.name || schedule.section?.name || 'section'} on ${day}`}
+                                    >
+                                      <span className="block font-semibold text-gray-900">
+                                        {schedule.subject?.code || 'Subject'}
+                                      </span>
+                                      {schedule.subject?.description && (
+                                        <span className="mt-0.5 block text-gray-700">
+                                          {schedule.subject.description}
+                                        </span>
+                                      )}
+                                      <span className="mt-0.5 block text-gray-700">
+                                        {section?.name || schedule.section?.name || 'Section'}
+                                        {section?.year_level?.name ? ` · ${section.year_level.name}` : ''}
+                                        {section?.program?.code ? ` · ${section.program.code}` : ''}
+                                      </span>
+                                      <span className="mt-1 block text-gray-600">
+                                        {getInstructorName(schedule.instructor)} · {getClassroomName(schedule.classroom)}
+                                      </span>
+                                    </button>
+                                  )
+                                })}
+                              </div>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => handleCreateSchedule(
+                                  day,
+                                  timeSlot.startTime,
+                                  timeSlot.endTime
+                                )}
+                                className="min-h-16 w-full rounded-md border border-dashed border-gray-300 p-2 text-xs text-gray-500 hover:border-primary-400 hover:bg-primary-50 hover:text-primary-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-600"
+                                aria-label={`Assign a class on ${day} from ${formatTimeRange(timeSlot.startTime, timeSlot.endTime)}`}
+                              >
+                                + Assign class
+                              </button>
+                            )}
+                          </td>
+                        )
+                      })}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
         </Card>
 
